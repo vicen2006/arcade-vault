@@ -1,27 +1,28 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { GAMES, seededScores } from "@/lib/data";
+import { seededScores } from "@/lib/data";
+import { getGame, getGames } from "@/lib/games-repo";
 
 // Los ids salen de generateStaticParams: la navegación puede bloquear sin coste
 export const instant = false;
 
-export function generateStaticParams() {
-  return GAMES.map((g) => ({ id: g.id }));
+export async function generateStaticParams() {
+  return (await getGames()).map((g) => ({ id: g.id }));
 }
 
 export async function generateMetadata(
   props: PageProps<"/juegos/[id]">,
 ): Promise<Metadata> {
   const { id } = await props.params;
-  const game = GAMES.find((g) => g.id === id);
+  const game = await getGame(id);
   if (!game) return {};
   return { title: `${game.title} · Arcade Vault`, description: game.short };
 }
 
 export default async function GameDetailPage(props: PageProps<"/juegos/[id]">) {
   const { id } = await props.params;
-  const game = GAMES.find((g) => g.id === id);
+  const game = await getGame(id);
   if (!game) notFound();
 
   const scores = seededScores(id.length * 17 + 3, 10);

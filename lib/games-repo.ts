@@ -1,4 +1,5 @@
-import { createClient } from "@/lib/supabase/server";
+import { cacheLife, cacheTag } from "next/cache";
+import { createPublicClient } from "@/lib/supabase/public";
 import type {
   Game,
   GameCategory,
@@ -36,7 +37,10 @@ function formatDate(iso: string): string {
 }
 
 export async function getGames(): Promise<Game[]> {
-  const supabase = await createClient();
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("games", "scores");
+  const supabase = createPublicClient();
   const [games, stats] = await Promise.all([
     supabase.from("games").select("*").order("sort_order"),
     supabase.from("game_stats").select("game_id, best, plays"),
@@ -53,7 +57,10 @@ export async function getGames(): Promise<Game[]> {
 }
 
 export async function getGame(id: string): Promise<Game | null> {
-  const supabase = await createClient();
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("games", "scores");
+  const supabase = createPublicClient();
   const { data, error } = await supabase
     .from("games")
     .select("*")
@@ -68,7 +75,10 @@ export async function getTopScores(
   gameId: string,
   limit = 10,
 ): Promise<ScoreRow[]> {
-  const supabase = await createClient();
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("scores");
+  const supabase = createPublicClient();
   const { data, error } = await supabase
     .from("scores")
     .select("initials, score, created_at")
@@ -86,7 +96,10 @@ export async function getTopScores(
 }
 
 export async function getGameStats(gameId: string): Promise<GameStats> {
-  const supabase = await createClient();
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("scores");
+  const supabase = createPublicClient();
   const { data, error } = await supabase
     .from("game_stats")
     .select("best, plays")
