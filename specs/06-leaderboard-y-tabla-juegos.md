@@ -1,6 +1,6 @@
 # SPEC 06 — Leaderboard y tabla de juegos en Supabase
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depends on:** SPEC 04, SPEC 05
 > **Date:** 2026-11-29
 > **Objective:** Crear en Supabase las tablas `games` y `scores`, migrar el catálogo a `games` y hacer que el leaderboard (modal de Asteroids, detalle, Salón y tarjetas) guarde y lea puntuaciones reales de forma anónima con iniciales.
@@ -124,22 +124,22 @@ Cada paso deja la app arrancable con `npm run dev`.
 
 ## Acceptance criteria
 
-- [ ] `npm run build`, `npm run lint` y `npx tsc --noEmit` terminan sin errores.
-- [ ] `list_tables` del MCP muestra `games` y `scores` con RLS activo, y la vista `game_stats` existe.
-- [ ] `games` tiene exactamente las 8 filas del catálogo anterior con los mismos `id`, `cat`, `cover` y `color`.
-- [ ] `GAMES` y `seededScores` ya no existen en el repo (`grep` sin resultados).
-- [ ] Home, Biblioteca (filtros por categoría y búsqueda), detalle y reproductor muestran los mismos juegos y textos que antes.
-- [ ] Con `scores` vacío, el detalle y el Salón de cada juego muestran «Aún sin puntuaciones» y `best` = 0, `plays` = 0.
-- [ ] En `/juegos/rocas/jugar`, tras FIN DEL JUEGO, GUARDAR PUNTUACIÓN inserta una fila con las iniciales (mayúsculas) y la puntuación real de la partida.
-- [ ] Mientras guarda el botón queda deshabilitado; si el insert falla (p. ej. sin red) se muestra un error y se puede reintentar sin perder la puntuación.
-- [ ] Una iniciales vacías o de más de 12 caracteres no se envían (UI) y la BD las rechaza (`check`).
-- [ ] La fila guardada aparece en el top 10 de `/juegos/rocas` y en la pestaña `rocas` del Salón, ordenadas por puntuación descendente.
-- [ ] La tarjeta y el detalle de `rocas` muestran `best` = mayor puntuación guardada y `plays` = número de filas.
-- [ ] El rol `anon` no puede `update` ni `delete` en `scores`, ni escribir en `games` (comprobado con `execute_sql` bajo `set role anon` o intento por API).
-- [ ] Los demás juegos conservan el reproductor mock y su leaderboard queda vacío tras guardar en el mock.
-- [ ] No hay filas de prueba en `scores` al terminar la spec.
-- [ ] La clave `service_role` no aparece en el repo ni en `.next/static`.
-- [ ] Auth mock (`/auth`, nav) sigue funcionando sin cambios.
+- [X] `npm run build`, `npm run lint` y `npx tsc --noEmit` terminan sin errores.
+- [X] `list_tables` del MCP muestra `games` y `scores` con RLS activo, y la vista `game_stats` existe.
+- [X] `games` tiene exactamente las 8 filas del catálogo anterior con los mismos `id`, `cat`, `cover` y `color`.
+- [X] `GAMES` y `seededScores` ya no existen en el repo (`grep` sin resultados).
+- [X] Home, Biblioteca (filtros por categoría y búsqueda), detalle y reproductor muestran los mismos juegos y textos que antes.
+- [X] Con `scores` vacío, el detalle y el Salón de cada juego muestran «Aún sin puntuaciones» y `best` = 0, `plays` = 0.
+- [X] En `/juegos/rocas/jugar`, tras FIN DEL JUEGO, GUARDAR PUNTUACIÓN inserta una fila con las iniciales (mayúsculas) y la puntuación real de la partida.
+- [X] Mientras guarda el botón queda deshabilitado; si el insert falla (p. ej. sin red) se muestra un error y se puede reintentar sin perder la puntuación.
+- [X] Una iniciales vacías o de más de 12 caracteres no se envían (UI) y la BD las rechaza (`check`).
+- [X] La fila guardada aparece en el top 10 de `/juegos/rocas` y en la pestaña `rocas` del Salón, ordenadas por puntuación descendente.
+- [X] La tarjeta y el detalle de `rocas` muestran `best` = mayor puntuación guardada y `plays` = número de filas.
+- [X] El rol `anon` no puede `update` ni `delete` en `scores`, ni escribir en `games` (comprobado con `execute_sql` bajo `set role anon` o intento por API).
+- [X] Los demás juegos conservan el reproductor mock y su leaderboard queda vacío tras guardar en el mock.
+- [X] No hay filas de prueba en `scores` al terminar la spec.
+- [X] La clave `service_role` no aparece en el repo ni en `.next/static`.
+- [X] Auth mock (`/auth`, nav) sigue funcionando sin cambios.
 
 ---
 
