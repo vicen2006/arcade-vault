@@ -8,6 +8,7 @@ import {
 } from "@/components/games/asteroids-canvas";
 import type { Game } from "@/lib/data";
 import type { AsteroidsStats } from "@/lib/games/asteroids/engine";
+import { MAX_INITIALS, saveScore } from "@/lib/scores";
 import { useSession } from "@/lib/session";
 
 const LIVES = 3;
@@ -23,6 +24,8 @@ export function GamePlayer({ game }: { game: Game }) {
   const [over, setOver] = useState(false);
   const [typedName, setTypedName] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState(false);
 
   // La sesión se lee tras el montaje, así que el nombre se deriva en vez de copiarse a un estado.
   const name = typedName ?? user?.name ?? "INVITADO";
@@ -65,6 +68,27 @@ export function GamePlayer({ game }: { game: Game }) {
     setOver(true);
   };
 
+  const initials = name.trim().toUpperCase();
+  const initialsValid = initials.length >= 1 && initials.length <= MAX_INITIALS;
+
+  const handleSave = async () => {
+    if (!isRocas) {
+      setSaved(true);
+      return;
+    }
+    if (!initialsValid || saving) return;
+    setSaving(true);
+    setSaveError(false);
+    try {
+      await saveScore(game.id, initials, score);
+      setSaved(true);
+    } catch {
+      setSaveError(true);
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const restart = () => {
     setMockScore(0);
     if (isRocas) {
@@ -74,6 +98,7 @@ export function GamePlayer({ game }: { game: Game }) {
     setPaused(false);
     setOver(false);
     setSaved(false);
+    setSaveError(false);
   };
 
   return (
@@ -168,16 +193,30 @@ export function GamePlayer({ game }: { game: Game }) {
             <div className="final-label">PUNTUACIÓN FINAL</div>
             <div className="final">{score.toLocaleString("es-ES")}</div>
             {!saved ? (
-              <div className="input-row">
-                <input
-                  value={name}
-                  onChange={(e) => setTypedName(e.target.value.toUpperCase().slice(0, 10))}
-                  placeholder="TUS INICIALES"
-                />
-                <button className="btn yellow" onClick={() => setSaved(true)}>
-                  GUARDAR PUNTUACIÓN
-                </button>
-              </div>
+              <>
+                <div className="input-row">
+                  <input
+                    value={name}
+                    onChange={(e) =>
+                      setTypedName(e.target.value.toUpperCase().slice(0, MAX_INITIALS))
+                    }
+                    placeholder="TUS INICIALES"
+                    disabled={saving}
+                  />
+                  <button
+                    className="btn yellow"
+                    onClick={handleSave}
+                    disabled={saving || (isRocas && !initialsValid)}
+                  >
+                    {saving ? "GUARDANDO…" : saveError ? "REINTENTAR" : "GUARDAR PUNTUACIÓN"}
+                  </button>
+                </div>
+                {saveError && (
+                  <div role="alert" className="save-error">
+                    No se pudo guardar la puntuación. Revisa tu conexión e inténtalo de nuevo.
+                  </div>
+                )}
+              </>
             ) : (
               <div className="toast-saved">▸ PUNTUACIÓN GUARDADA_</div>
             )}

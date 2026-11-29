@@ -3,7 +3,7 @@ import Link from "next/link";
 import { FeatureIcon, type FeatureIconKind } from "@/components/home/feature-icon";
 import { FloatingSilhouettes } from "@/components/home/floating-silhouettes";
 import { Reveal } from "@/components/home/reveal";
-import { GAMES } from "@/lib/data";
+import { getGames } from "@/lib/games-repo";
 import { ACTIVITY, TOP_TODAY } from "@/lib/home-data";
 
 export const metadata: Metadata = {
@@ -68,7 +68,8 @@ const FEATURES: { icon: FeatureIconKind; title: string; desc: string; color: str
   },
 ];
 
-export default function Home() {
+export default async function Home() {
+  const games = await getGames();
   return (
     <div className="home fade-in">
       {/* HERO */}
@@ -133,7 +134,7 @@ export default function Home() {
           <div className="section-rule"></div>
         </div>
         <div className="mini-rail">
-          {GAMES.slice(0, 6).map((g) => (
+          {games.slice(0, 6).map((g) => (
             <Link key={g.id} href={`/juegos/${g.id}`} className="mini-card">
               <div className="mini-cover">
                 <div className={"cover-bg " + g.cover}></div>
