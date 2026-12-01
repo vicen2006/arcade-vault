@@ -105,33 +105,37 @@ export function TetrisCanvas({ ref, onStats, onGameOver, onPauseChange }: GameCa
 
   return (
     <div className="tetris-wrap">
-      <canvas
-        ref={canvasRef}
-        className="tetris-canvas"
-        width={W}
-        height={H}
-        aria-label="Juego CAÍDA"
-      />
-      <div className="tetris-controls">
-        <label className="tetris-skin">
-          <span>SKIN</span>
-          <select value={skin} onChange={handleSkinChange}>
+      <div className="tetris-stage">
+        <canvas
+          ref={canvasRef}
+          className="tetris-canvas"
+          width={W}
+          height={H}
+          aria-label="Juego CAÍDA"
+        />
+        <div className="tetris-controls">
+          <select
+            className="tetris-skin"
+            value={skin}
+            onChange={handleSkinChange}
+            aria-label="Skin"
+          >
             {Object.entries(SKIN_LABELS).map(([name, label]) => (
               <option key={name} value={name}>
                 {label}
               </option>
             ))}
           </select>
-        </label>
-        <button
-          type="button"
-          className="tetris-mute"
-          onClick={handleMuteToggle}
-          aria-pressed={muted}
-          aria-label={muted ? "Activar sonido" : "Silenciar sonido"}
-        >
-          {muted ? "🔇" : "🔊"}
-        </button>
+          <button
+            type="button"
+            className="tetris-mute"
+            onClick={handleMuteToggle}
+            aria-pressed={muted}
+            aria-label={muted ? "Activar sonido" : "Silenciar sonido"}
+          >
+            {muted ? "🔇" : "🔊"}
+          </button>
+        </div>
       </div>
     </div>
   );
