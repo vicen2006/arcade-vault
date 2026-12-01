@@ -1,4 +1,5 @@
 import type { ComponentType } from "react";
+import { ArkanoidCanvas } from "@/components/games/arkanoid-canvas";
 import { AsteroidsCanvas } from "@/components/games/asteroids-canvas";
 import { TetrisCanvas } from "@/components/games/tetris-canvas";
 import type { GameCanvasProps, GameStats } from "@/lib/games/types";
@@ -21,5 +22,10 @@ export const GAME_REGISTRY: Record<
     Canvas: TetrisCanvas,
     initialStats: { score: 0, level: 1, lines: 0 },
     label: "TETRIS",
+  },
+  arkanoid: {
+    Canvas: ArkanoidCanvas,
+    initialStats: { score: 0, lives: 3, level: 1 },
+    label: "ARKANOID",
   },
 };
