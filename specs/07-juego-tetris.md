@@ -1,15 +1,15 @@
-# SPEC 07 — Juego Tetris (CAÍDA) en la plataforma
+# SPEC 07 — Juego Tetris en la plataforma
 
 > **Status:** Aprobado
 > **Depends on:** SPEC 05, SPEC 06
 > **Date:** 2026-12-01
-> **Objective:** Portar a TypeScript el núcleo del Tetris de `references/started-games/03-tetris/` (con skins, efectos de limpieza y sonido) como motor en `lib/games/tetris/`, montarlo en el reproductor de la entrada `caida` mediante un registro genérico de juegos y guardar sus puntuaciones en el leaderboard.
+> **Objective:** Portar a TypeScript el núcleo del Tetris de `references/started-games/03-tetris/` (con skins, efectos de limpieza y sonido) como motor en `lib/games/tetris/`, montarlo en el reproductor de la entrada `tetris` mediante un registro genérico de juegos y guardar sus puntuaciones en el leaderboard.
 
 ---
 
 ## Por qué existe esta spec
 
-Hoy `caida` (PUZZLE, `cover-tetro`) usa el reproductor mock de `GamePlayer` y su leaderboard está vacío. Solo `rocas` tiene motor real: `GamePlayer` lo detecta con `isRocas = game.id === "rocas"` y `saveScore` solo se llama en esa rama. Un segundo juego real obliga a sustituir esa rama por un registro genérico (`lib/games/registry.ts`) para que cada juego nuevo solo añada una entrada.
+Hoy `tetris` (PUZZLE, `cover-tetro`) usa el reproductor mock de `GamePlayer` y su leaderboard está vacío. Solo `rocas` tiene motor real: `GamePlayer` lo detecta con `isRocas = game.id === "rocas"` y `saveScore` solo se llama en esa rama. Un segundo juego real obliga a sustituir esa rama por un registro genérico (`lib/games/registry.ts`) para que cada juego nuevo solo añada una entrada.
 
 El origen es `references/started-games/03-tetris/` (vanilla JS con DOM, ~1560 líneas). Trae mucho más que el Tetris clásico (desafíos, habilidades con energía, powerups, piezas extra, skins, tema, récords locales, efectos, sonido). Esta spec porta el núcleo, la puntuación avanzada, las 4 skins, los efectos de limpieza y el sonido; el resto queda fuera. Sigue el patrón de SPEC 05 (motor TS + callbacks) y SPEC 06 (`saveScore`).
 
@@ -32,11 +32,11 @@ El origen es `references/started-games/03-tetris/` (vanilla JS con DOM, ~1560 l�
 - Efectos al despejar líneas (del original): flash blanco de 150 ms sobre las filas, partículas del color de cada celda (`2 + min(combo, 6)` por celda), texto flotante `+puntos` (900 ms) y pulso del texto `COMBO xN` del canvas (300 ms). Todos se congelan con la pausa.
 - Sonido sintetizado con Web Audio, sin archivos: arpegio al despejar (el tono sube con el combo, onda cuadrada en despeje difícil), fanfarria de Perfect Clear, tono grave al perder un combo mayor que 1 y blip de T-spin sin líneas. `AudioContext` creado de forma perezosa en el primer sonido; `destroy()` lo cierra.
 - Barra de controles React en `tetris-canvas.tsx` con selector de skin y botón de silencio (🔊/🔇, `aria-pressed`). Skin y silencio se guardan en `localStorage` (`tetris-skin`, `tetris-sound`) con `try/catch`; valores inválidos o ausentes caen a `retro` y sonido activo.
-- `components/games/tetris-canvas.tsx` (cliente) y entrada `caida` en `GAME_REGISTRY`.
+- `components/games/tetris-canvas.tsx` (cliente) y entrada `tetris` en `GAME_REGISTRY`.
 - Canvas escalado por CSS con relación 3:4, centrado y con barras negras dentro del `.crt-screen` (que es 4:3).
 - Aviso "REQUIERE TECLADO" con `(pointer: coarse)`.
-- Leaderboard: GUARDAR PUNTUACIÓN llama `saveScore("caida", ...)` por estar registrado; aparece en `/juegos/caida` y en el Salón.
-- Catálogo: se reusa la entrada `caida` sin migración.
+- Leaderboard: GUARDAR PUNTUACIÓN llama `saveScore("tetris", ...)` por estar registrado; aparece en `/juegos/tetris` y en el Salón.
+- Catálogo: la entrada `caida` se renombra a `tetris` (`id` y `title`) con la migración `20261201000000_rename_caida_to_tetris.sql`; `short`, `long`, `cat`, `cover` y `color` quedan intactos.
 - El motor limita la puntuación a `10000000` para no violar el `check` de `scores`.
 
 **Out of scope (para futuras specs):**
@@ -81,7 +81,7 @@ export const GAME_REGISTRY: Record<string, {
   label: string;
 }> = {
   rocas: { Canvas: AsteroidsCanvas, initialStats: { score: 0, lives: 3, level: 1 }, label: "ROCAS" },
-  caida: { Canvas: TetrisCanvas, initialStats: { score: 0, level: 1, lines: 0 }, label: "CAÍDA" },
+  tetris: { Canvas: TetrisCanvas, initialStats: { score: 0, level: 1, lines: 0 }, label: "TETRIS" },
 };
 ```
 
@@ -126,7 +126,7 @@ Archivos:
 | Archivo | Contenido |
 | --- | --- |
 | `lib/games/types.ts` | `GameStats`, `GameCallbacks`, `GameHandle`, `GameCanvasProps` |
-| `lib/games/registry.ts` | `GAME_REGISTRY` con `rocas` y `caida` |
+| `lib/games/registry.ts` | `GAME_REGISTRY` con `rocas` y `tetris` |
 | `lib/games/tetris/constants.ts` | tamaños, piezas, colores, tablas de puntuación, duraciones |
 | `lib/games/tetris/skins.ts` | `SkinName`, `SKINS`, `mixHex`, `colorOf`, claves de `localStorage` |
 | `lib/games/tetris/audio.ts` | `createAudio` (Web Audio sintetizado, silencio, cierre) |
@@ -138,7 +138,7 @@ Archivos:
 | `components/games/asteroids-canvas.tsx` (modifica) | solo si hace falta adaptarlo a `GameCanvasProps` |
 | `app/globals.css` (modifica) | clase del canvas 3:4 centrado y aviso de teclado |
 
-No hay migración: `caida` ya existe en `games` y sus textos (`title`, `short`, `long`) quedan intactos.
+Migración: `supabase/migrations/20261201000000_rename_caida_to_tetris.sql` inserta `tetris` con los datos de `caida`, mueve sus `scores` y borra `caida` (`scores_game_id_fkey` no tiene `ON UPDATE CASCADE`). `short`, `long`, `cat`, `cover` y `color` se conservan.
 
 ---
 
@@ -150,8 +150,8 @@ Antes de escribir código, leer en `node_modules/next/dist/docs/` lo relativo a 
 2. **Constantes, skins y entidades.** Crear `constants.ts`, `skins.ts` y `entities.ts` portando de `game.js` solo los tipos 1–7 (piezas, colores, `rotateCW`) y `drawBlock` con sus 4 estilos (`flat`, `neon`, `round` con `roundRect` y fallback `arcTo`, `pixel`). Verificación: `npx tsc --noEmit`.
 3. **Motor.** Crear `engine.ts` con `createTetrisEngine`: input por `keydown` (`preventDefault` en teclas de juego solo con el motor vivo, sin pausa ni game over y sin foco en `input`/`textarea`/`select`/`contentEditable`), loop con `dt` limitado y `lastTime` reiniciado al reanudar, colisión, wall kicks, ghost, hold, líneas, combo, T-spin, B2B, Perfect Clear, nivel, dibujo del fondo, del tablero y del panel lateral según la skin, `setSkin`, `P`, `visibilitychange`, `onStats` solo al cambiar. Verificación: `npx tsc --noEmit`.
 4. **Efectos y sonido.** Crear `effects.ts` y `audio.ts` y enchufarlos al motor: al despejar líneas se registran las filas completas (con las celdas) antes de borrarlas y se disparan flash, partículas, `+puntos`, pulso de COMBO y sonido; los temporizadores avanzan con `dt` del loop (congelados en pausa); `playBreak` al fijar sin despejar con `combo > 1` y blip de T-spin sin líneas; `setMuted` silencia y `destroy()` cierra el `AudioContext`. Verificación: `npx tsc --noEmit`.
-5. **Componente canvas.** Crear `tetris-canvas.tsx` siguiendo `asteroids-canvas.tsx` (`ref` por prop, `useImperativeHandle`, motor creado una vez, callbacks leídos de un `ref`) y añadir la barra con selector de skin y botón de silencio: tras montar, lee `tetris-skin` y `tetris-sound` (con `try/catch`) y los aplica con `setSkin`/`setMuted`; al cambiar los escribe. El selector y el botón hacen `blur()` tras el cambio para no capturar `Espacio`/`Enter`. Verificación: montado de forma temporal en `/juegos/caida/jugar`, se juega con teclado, cambian las 4 skins y se oyen y silencian los sonidos.
-6. **Registro y leaderboard.** Añadir `caida` a `GAME_REGISTRY`. Verificación: jugar, terminar, guardar; ver la fila con `execute_sql` (solo `select`), en `/juegos/caida` y en el Salón.
+5. **Componente canvas.** Crear `tetris-canvas.tsx` siguiendo `asteroids-canvas.tsx` (`ref` por prop, `useImperativeHandle`, motor creado una vez, callbacks leídos de un `ref`) y añadir la barra con selector de skin y botón de silencio: tras montar, lee `tetris-skin` y `tetris-sound` (con `try/catch`) y los aplica con `setSkin`/`setMuted`; al cambiar los escribe. El selector y el botón hacen `blur()` tras el cambio para no capturar `Espacio`/`Enter`. Verificación: montado de forma temporal en `/juegos/tetris/jugar`, se juega con teclado, cambian las 4 skins y se oyen y silencian los sonidos.
+6. **Registro y leaderboard.** Añadir `tetris` a `GAME_REGISTRY`. Verificación: jugar, terminar, guardar; ver la fila con `execute_sql` (solo `select`), en `/juegos/tetris` y en el Salón.
 7. **Estilos.** Canvas 3:4 centrado con barras negras en `.crt-screen` (4:3), estilo de la barra de controles y aviso de teclado. Verificación: a 375px, 768px y 1440px no hay desborde ni deformación.
 8. **Pulido.** `npm run lint`, `npm run build`, consola limpia, navegar ida y vuelta varias veces, borrar las filas de prueba de `scores`.
 
@@ -163,10 +163,10 @@ Cada paso deja la app arrancable con `npm run dev`.
 
 - [ ] `npm run build`, `npm run lint` y `npx tsc --noEmit` terminan sin errores.
 - [ ] Existen `lib/games/types.ts`, `lib/games/registry.ts`, `lib/games/tetris/constants.ts`, `entities.ts`, `engine.ts` y `components/games/tetris-canvas.tsx`.
-- [ ] `rocas` y `caida` están en `GAME_REGISTRY` y `GamePlayer` no contiene ramas por id de juego.
+- [ ] `rocas` y `tetris` están en `GAME_REGISTRY` y `GamePlayer` no contiene ramas por id de juego.
 - [ ] `rocas` sigue funcionando igual (partida, pausa, modal, guardado, leaderboard) tras el refactor.
 - [ ] Los juegos sin motor (p. ej. `/juegos/serpentina/jugar`) siguen con el reproductor mock.
-- [ ] En `/juegos/caida/jugar` el tablero es 10x20 y aparecen solo las 7 piezas clásicas (ni tuerca, Y, U, +, single ni powerups).
+- [ ] En `/juegos/tetris/jugar` el tablero es 10x20 y aparecen solo las 7 piezas clásicas (ni tuerca, Y, U, +, single ni powerups).
 - [ ] Controles: `←` `→` mueven, `↑` y `X` rotan en sentido horario, `↓` baja una fila, `Espacio` hace hard drop, `C` y `Shift` reservan una pieza, `P` pausa.
 - [ ] La rotación usa los desplazamientos `[0, -1, 1, -2, 2]` y se descarta si ninguno cabe.
 - [ ] HOLD solo se puede usar una vez por pieza y NEXT muestra la siguiente pieza.
@@ -199,8 +199,8 @@ Cada paso deja la app arrancable con `npm run dev`.
 - [ ] A 375px, 768px y 1440px el canvas mantiene 3:4 y no hay scroll horizontal.
 - [ ] En emulación táctil se ve "REQUIERE TECLADO".
 - [ ] GUARDAR PUNTUACIÓN inserta una fila con iniciales en mayúsculas y la puntuación real; en error se puede reintentar sin perder la puntuación.
-- [ ] La fila aparece en el top 10 de `/juegos/caida` y en la pestaña `caida` del Salón; `best` y `plays` son correctos.
-- [ ] La fila `caida` de `games` conserva `title`, `short`, `long`, `cat`, `cover` y `color`.
+- [ ] La fila aparece en el top 10 de `/juegos/tetris` y en la pestaña `tetris` del Salón; `best` y `plays` son correctos.
+- [ ] La fila `tetris` de `games` conserva `title`, `short`, `long`, `cat`, `cover` y `color`.
 - [ ] `references/started-games/03-tetris/` queda sin modificar.
 - [ ] No quedan filas de prueba en `scores`.
 
@@ -208,7 +208,7 @@ Cada paso deja la app arrancable con `npm run dev`.
 
 ## Decisions
 
-- **Sí:** reusar `caida`. Ya describe el juego (PUZZLE, `cover-tetro`); evita migración y un duplicado en el catálogo.
+- **Sí:** reusar la entrada del catálogo (PUZZLE, `cover-tetro`) renombrándola de `caida` a `tetris`, para que id, URL y título coincidan con el juego. Evita un duplicado en el catálogo.
 - **Sí:** registro genérico (`GAME_REGISTRY`) como paso 1. Con dos juegos reales, las ramas por id no escalan; cada juego nuevo solo añade una entrada.
 - **Sí:** motor TS encapsulado con callbacks. Mismo patrón que SPEC 05.
 - **Sí:** núcleo + puntuación avanzada (combo, T-spin, B2B, Perfect Clear). Es lo que da profundidad al ranking sin arrastrar los sistemas de desafíos y powerups.

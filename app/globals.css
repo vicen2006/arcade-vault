@@ -747,7 +747,7 @@
     display: block;
     width: 100%; height: 100%;
   }
-  /* CAÍDA: canvas 3:4 centrado con barras negras dentro del CRT 4:3.
+  /* TETRIS: canvas 3:4 centrado con barras negras dentro del CRT 4:3.
      Los controles viven en el hueco inferior del panel lateral del canvas. */
   .tetris-wrap {
     position: absolute; inset: 0;

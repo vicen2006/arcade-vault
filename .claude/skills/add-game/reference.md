@@ -35,7 +35,7 @@ Resumen de lo ya resuelto en SPEC 05 y SPEC 06. La spec generada debe reutilizar
 
 ## Catálogo
 
-Entradas actuales y su posible origen: `bloque-buster` (ARCADE, arkanoid), `caida` (PUZZLE, tetris), `serpentina`, `gloton`, `invasores`, `rocas` (SHOOTER, asteroids), `ranaria`, `duelo-pixel`. Comprobar siempre el estado real con `execute_sql` antes de decidir.
+Entradas actuales y su posible origen: `bloque-buster` (ARCADE, arkanoid), `tetris` (PUZZLE), `serpentina`, `gloton`, `invasores`, `rocas` (SHOOTER, asteroids), `ranaria`, `duelo-pixel`. Comprobar siempre el estado real con `execute_sql` antes de decidir.
 
 Fila nueva: `insert into public.games (id, title, short, long, cat, cover, color, sort_order)` con `cat` ∈ ARCADE/PUZZLE/SHOOTER/VERSUS, `color` ∈ cyan/magenta/yellow/green y `cover` = clase CSS existente (o una nueva en `app/globals.css`, que entonces entra en el scope).
 

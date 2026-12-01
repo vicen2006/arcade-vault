@@ -97,7 +97,7 @@ Antes de escribir código, leer en `node_modules/next/dist/docs/` lo relativo a 
 1. **Constantes y entidades.** Crear `constants.ts` y `entities.ts` portando de `game.js` con tipos; las entidades reciben `ctx` en `draw()` en vez de usar un global. Verificación: `npx tsc --noEmit` pasa.
 2. **Motor.** Crear `engine.ts` con `createAsteroidsEngine`: input (`keys`/`justPressed`, `preventDefault` en teclas de juego solo mientras el motor está vivo), loop con `dt` limitado a 0.05, `update`/`draw`, HUD reducido, sin overlay GAME OVER, tecla `P`, `visibilitychange`, callbacks. Verificación: `npx tsc --noEmit` pasa.
 3. **Componente canvas.** Crear `asteroids-canvas.tsx`: `useRef` del canvas, `useEffect` que crea el motor y llama `destroy()` en el cleanup; recibe callbacks y una ref/handle para `pause`/`resume`/`restart`. Verificación: montado en `/juegos/rocas/jugar` el juego se juega con teclado.
-4. **Integración en `GamePlayer`.** Para `rocas`: sustituir `.game-arena` por el canvas, quitar el `setInterval` mock, alimentar HUD desde `onStats`, abrir modal desde `onGameOver` y desde FIN, conectar PAUSA/REANUDAR, `P` y JUGAR DE NUEVO al motor. El resto de juegos sigue igual. Verificación: `/juegos/caida/jugar` se comporta como antes.
+4. **Integración en `GamePlayer`.** Para `rocas`: sustituir `.game-arena` por el canvas, quitar el `setInterval` mock, alimentar HUD desde `onStats`, abrir modal desde `onGameOver` y desde FIN, conectar PAUSA/REANUDAR, `P` y JUGAR DE NUEVO al motor. El resto de juegos sigue igual. Verificación: `/juegos/tetris/jugar` se comporta como antes.
 5. **Estilos.** Canvas escalado 4:3 dentro de `.crt-screen` y aviso "REQUIERE TECLADO" con `(pointer: coarse)`. Verificación: a 375px, 768px y 1440px de ancho el canvas no desborda ni se deforma.
 6. **Pulido.** `npm run lint` y `npm run build` sin errores; revisar consola y fugas (navegar ida y vuelta varias veces).
 
@@ -122,7 +122,7 @@ Cada paso deja la app arrancable con `npm run dev`.
 - [x] Tras salir con SALIR y volver varias veces, no hay loops duplicados (velocidad normal) ni errores en consola.
 - [x] A 375px, 768px y 1440px el canvas mantiene 4:3 y no provoca scroll horizontal.
 - [x] En emulación táctil se ve el aviso "REQUIERE TECLADO".
-- [x] Los demás juegos (p. ej. `/juegos/caida/jugar`) siguen con el reproductor mock sin cambios.
+- [x] Los demás juegos (p. ej. `/juegos/tetris/jugar`) siguen con el reproductor mock sin cambios.
 - [x] `references/started-games/02-asteroids/` queda sin modificar.
 
 ---

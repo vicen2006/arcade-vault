@@ -111,7 +111,7 @@ export function TetrisCanvas({ ref, onStats, onGameOver, onPauseChange }: GameCa
           className="tetris-canvas"
           width={W}
           height={H}
-          aria-label="Juego CAÍDA"
+          aria-label="Juego TETRIS"
         />
         <div className="tetris-controls">
           <select

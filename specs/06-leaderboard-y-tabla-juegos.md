@@ -42,7 +42,7 @@ La SPEC 04 dejó la app conectada a Supabase sin esquema, y la SPEC 05 dejó `ro
 
 ```sql
 create table public.games (
-  id         text primary key,                 -- 'rocas', 'caida', ...
+  id         text primary key,                 -- 'rocas', 'tetris', ...
   title      text not null,
   short      text not null,
   long       text not null,

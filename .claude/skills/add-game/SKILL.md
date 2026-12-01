@@ -65,7 +65,7 @@ Tómalos como fuente de verdad. Si chocan con `template.md` o `reference.md` de 
 
 Bloques de 3 a 5 con `AskUserQuestion`, recomendación primero. Cubre al menos:
 
-1. **Catálogo.** Reusar una entrada de `games` que encaje (p. ej. `03-tetris` → `caida`, `04-arkanoid` → `bloque-buster`, `02-asteroids` → `rocas`) o crear fila nueva (`id`, título, textos, `cat`, `cover`, `color`, `sort_order`).
+1. **Catálogo.** Reusar una entrada de `games` que encaje (p. ej. `03-tetris` → `tetris`, `04-arkanoid` → `bloque-buster`, `02-asteroids` → `rocas`) o crear fila nueva (`id`, título, textos, `cat`, `cover`, `color`, `sort_order`).
 2. **HUD.** Qué stats pasan a React (score siempre; vidas, nivel, líneas…) y qué queda en el canvas.
 3. **Fidelidad.** Port 1:1 o cambios. Sonido sí/no. Táctil (por defecto fuera, con aviso REQUIERE TECLADO).
 4. **Canvas.** Tamaño lógico y relación de aspecto.

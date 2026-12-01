@@ -17,9 +17,9 @@ export const GAME_REGISTRY: Record<
     initialStats: { score: 0, lives: 3, level: 1 },
     label: "ROCAS",
   },
-  caida: {
+  tetris: {
     Canvas: TetrisCanvas,
     initialStats: { score: 0, level: 1, lines: 0 },
-    label: "CAÍDA",
+    label: "TETRIS",
   },
 };
