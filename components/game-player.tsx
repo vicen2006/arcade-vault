@@ -2,24 +2,21 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import {
-  AsteroidsCanvas,
-  type AsteroidsHandle,
-} from "@/components/games/asteroids-canvas";
 import type { Game } from "@/lib/data";
-import type { AsteroidsStats } from "@/lib/games/asteroids/engine";
+import { GAME_REGISTRY } from "@/lib/games/registry";
+import type { GameHandle, GameStats } from "@/lib/games/types";
 import { MAX_INITIALS, saveScore } from "@/lib/scores";
 import { useSession } from "@/lib/session";
 
-const LIVES = 3;
-const INITIAL_STATS: AsteroidsStats = { score: 0, lives: LIVES, level: 1 };
+const MOCK_LIVES = 3;
 
 export function GamePlayer({ game }: { game: Game }) {
   const { user } = useSession();
-  const isRocas = game.id === "rocas";
-  const engineRef = useRef<AsteroidsHandle>(null);
+  const entry = GAME_REGISTRY[game.id];
+  const hasEngine = !!entry;
+  const engineRef = useRef<GameHandle>(null);
   const [mockScore, setMockScore] = useState(0);
-  const [stats, setStats] = useState<AsteroidsStats>(INITIAL_STATS);
+  const [stats, setStats] = useState<GameStats>(entry?.initialStats ?? { score: 0 });
   const [paused, setPaused] = useState(false);
   const [over, setOver] = useState(false);
   const [typedName, setTypedName] = useState<string | null>(null);
@@ -29,28 +26,29 @@ export function GamePlayer({ game }: { game: Game }) {
 
   // La sesión se lee tras el montaje, así que el nombre se deriva en vez de copiarse a un estado.
   const name = typedName ?? user?.name ?? "INVITADO";
-  // Rocas usa los valores reales del motor; el resto de juegos sigue con el mock
-  const score = isRocas ? stats.score : mockScore;
-  const lives = isRocas ? stats.lives : LIVES;
-  const level = isRocas ? stats.level : 1 + Math.floor(mockScore / 2500);
+  // Los juegos del registro usan los valores reales del motor; el resto sigue con el mock
+  const score = hasEngine ? stats.score : mockScore;
+  const lives = hasEngine ? stats.lives : MOCK_LIVES;
+  const level = hasEngine ? stats.level : 1 + Math.floor(mockScore / 2500);
+  const lines = hasEngine ? stats.lines : undefined;
 
   useEffect(() => {
-    if (isRocas || over || paused) return;
+    if (hasEngine || over || paused) return;
     const t = setInterval(() => setMockScore((s) => s + Math.floor(10 + Math.random() * 90)), 220);
     return () => clearInterval(t);
-  }, [isRocas, over, paused]);
+  }, [hasEngine, over, paused]);
 
   const togglePause = () => {
     const next = !paused;
     setPaused(next);
-    if (isRocas) {
+    if (hasEngine) {
       if (next) engineRef.current?.pause();
       else engineRef.current?.resume();
     }
   };
 
   const endGame = () => {
-    if (isRocas) engineRef.current?.pause();
+    if (hasEngine) engineRef.current?.pause();
     setOver(true);
   };
 
@@ -72,7 +70,7 @@ export function GamePlayer({ game }: { game: Game }) {
   const initialsValid = initials.length >= 1 && initials.length <= MAX_INITIALS;
 
   const handleSave = async () => {
-    if (!isRocas) {
+    if (!hasEngine) {
       setSaved(true);
       return;
     }
@@ -91,9 +89,9 @@ export function GamePlayer({ game }: { game: Game }) {
 
   const restart = () => {
     setMockScore(0);
-    if (isRocas) {
+    if (hasEngine) {
       engineRef.current?.restart();
-      setStats(INITIAL_STATS);
+      setStats(entry.initialStats);
     }
     setPaused(false);
     setOver(false);
@@ -115,14 +113,24 @@ export function GamePlayer({ game }: { game: Game }) {
             <div className="l">Puntuación</div>
             <div className="v">{score.toLocaleString("es-ES")}</div>
           </div>
-          <div className="hud-stat lives">
-            <div className="l">Vidas</div>
-            <div className="v">{lives > 0 ? "♥ ".repeat(lives).trim() : "—"}</div>
-          </div>
-          <div className="hud-stat level">
-            <div className="l">Nivel</div>
-            <div className="v">{String(level).padStart(2, "0")}</div>
-          </div>
+          {lives !== undefined && (
+            <div className="hud-stat lives">
+              <div className="l">Vidas</div>
+              <div className="v">{lives > 0 ? "♥ ".repeat(lives).trim() : "—"}</div>
+            </div>
+          )}
+          {level !== undefined && (
+            <div className="hud-stat level">
+              <div className="l">Nivel</div>
+              <div className="v">{String(level).padStart(2, "0")}</div>
+            </div>
+          )}
+          {lines !== undefined && (
+            <div className="hud-stat">
+              <div className="l">Líneas</div>
+              <div className="v">{lines}</div>
+            </div>
+          )}
         </div>
         <div className="hud-actions">
           <button className="btn yellow" onClick={togglePause}>
@@ -139,9 +147,9 @@ export function GamePlayer({ game }: { game: Game }) {
 
       <div className="crt">
         <div className="crt-screen">
-          {isRocas ? (
+          {hasEngine ? (
             <>
-              <AsteroidsCanvas
+              <entry.Canvas
                 ref={engineRef}
                 onStats={setStats}
                 onGameOver={handleGameOver}
@@ -206,7 +214,7 @@ export function GamePlayer({ game }: { game: Game }) {
                   <button
                     className="btn yellow"
                     onClick={handleSave}
-                    disabled={saving || (isRocas && !initialsValid)}
+                    disabled={saving || (hasEngine && !initialsValid)}
                   >
                     {saving ? "GUARDANDO…" : saveError ? "REINTENTAR" : "GUARDAR PUNTUACIÓN"}
                   </button>
