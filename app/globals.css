@@ -830,6 +830,17 @@
     outline: 2px solid var(--yellow);
     outline-offset: 1px;
   }
+  /* SNAKE: canvas 4:3 (640x480) que llena el CRT 4:3. Sin barras: no hay botones que alojar. */
+  .snake-wrap {
+    position: absolute; inset: 0;
+    background: #000;
+  }
+  .snake-canvas {
+    display: block;
+    width: 100%; height: 100%;
+    object-fit: contain;
+    image-rendering: pixelated;
+  }
   .keyboard-notice {
     display: none;
     position: absolute; left: 0; right: 0; bottom: 8px;
