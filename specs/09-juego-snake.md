@@ -138,34 +138,34 @@ Cada paso deja la app arrancable con `npm run dev`.
 
 ## Acceptance criteria
 
-- [ ] `npm run build`, `npm run lint` y `npx tsc --noEmit` terminan sin errores.
-- [ ] Existen `lib/games/snake/constants.ts`, `sprites.ts`, `entities.ts`, `engine.ts` y `components/games/snake-canvas.tsx`.
-- [ ] `rocas`, `tetris`, `arkanoid` y `snake` están en `GAME_REGISTRY` y `GamePlayer` no contiene ramas por id de juego.
-- [ ] `games` tiene la fila `snake` con `title = 'SNAKE'`, `cat = 'ARCADE'`, `cover = 'cover-snake'`, `color = 'green'`, `sort_order = 3` y los mismos `short` y `long` que tenía `serpentina`; `serpentina` ya no existe.
-- [ ] `/juegos/snake` muestra la portada y textos del catálogo; `/juegos/serpentina` devuelve 404.
-- [ ] El tablero es de 20x15 celdas y la serpiente empieza con 3 segmentos en el centro, quieta hasta la primera tecla de dirección.
-- [ ] Flechas y `W` `A` `S` `D` cambian la dirección; `P` pausa.
-- [ ] Pulsar la dirección opuesta a la actual no hace nada.
-- [ ] Dos giros pulsados dentro del mismo tick se aplican en ticks consecutivos (p. ej. `↑` y `←` rápido desde la derecha produce una U sin morir).
-- [ ] Comer una fruta alarga la serpiente 1 segmento y suma `10 × nivel` puntos.
-- [ ] La fruta nueva nunca aparece sobre la serpiente y usa un sprite de `fruits.png` elegido al azar.
-- [ ] Tras 5 frutas el nivel pasa a 2; en el nivel N el tick dura `max(60, 150 − 10 × (N − 1))` ms.
-- [ ] Chocar con un borde o con el propio cuerpo abre el modal FIN DEL JUEGO con la puntuación real.
-- [ ] El HUD de React muestra puntuación y nivel reales y no muestra vidas; el canvas no dibuja texto de HUD.
-- [ ] La puntuación emitida nunca supera `10000000`.
-- [ ] JUGAR DE NUEVO reinicia la partida (score 0, nivel 1, longitud 3) y cierra el modal; FIN abre el modal y detiene el juego.
-- [ ] PAUSA, `P` y ocultar la pestaña congelan la serpiente, sin avance múltiple de ticks al reanudar.
-- [ ] Con el modal abierto se puede escribir en el input de iniciales y las teclas no mueven la serpiente.
-- [ ] Las flechas no hacen scroll de la página durante la partida.
-- [ ] Tras SALIR y volver varias veces no hay loops duplicados (la serpiente va a velocidad normal) ni errores en consola.
-- [ ] A 375px, 768px y 1440px el canvas mantiene 4:3, se ve pixelado sin desenfoque y no hay scroll horizontal.
-- [ ] En emulación táctil se ve "REQUIERE TECLADO".
-- [ ] GUARDAR PUNTUACIÓN inserta una fila con `game_id = 'snake'`, iniciales en mayúsculas y la puntuación real; en error se puede reintentar sin perder la puntuación.
-- [ ] La fila aparece en el top 10 de `/juegos/snake` y en la pestaña `snake` del Salón; `best` y `plays` son correctos.
-- [ ] `rocas`, `tetris` y `arkanoid` siguen funcionando igual (partida, guardado, leaderboard).
-- [ ] Los juegos sin motor (p. ej. `/juegos/gloton/jugar`) siguen con el reproductor mock.
-- [ ] `references/source-assets/snake-assets/` queda sin modificar.
-- [ ] No quedan filas de prueba en `scores`.
+- [X] `npm run build`, `npm run lint` y `npx tsc --noEmit` terminan sin errores.
+- [X] Existen `lib/games/snake/constants.ts`, `sprites.ts`, `entities.ts`, `engine.ts` y `components/games/snake-canvas.tsx`.
+- [X] `rocas`, `tetris`, `arkanoid` y `snake` están en `GAME_REGISTRY` y `GamePlayer` no contiene ramas por id de juego.
+- [X] `games` tiene la fila `snake` con `title = 'SNAKE'`, `cat = 'ARCADE'`, `cover = 'cover-snake'`, `color = 'green'`, `sort_order = 3` y los mismos `short` y `long` que tenía `serpentina`; `serpentina` ya no existe.
+- [X] `/juegos/snake` muestra la portada y textos del catálogo; `/juegos/serpentina` devuelve 404.
+- [X] El tablero es de 20x15 celdas y la serpiente empieza con 3 segmentos en el centro, quieta hasta la primera tecla de dirección.
+- [X] Flechas y `W` `A` `S` `D` cambian la dirección; `P` pausa.
+- [X] Pulsar la dirección opuesta a la actual no hace nada.
+- [X] Dos giros pulsados dentro del mismo tick se aplican en ticks consecutivos (p. ej. `↑` y `←` rápido desde la derecha produce una U sin morir).
+- [X] Comer una fruta alarga la serpiente 1 segmento y suma `10 × nivel` puntos.
+- [X] La fruta nueva nunca aparece sobre la serpiente y usa un sprite de `fruits.png` elegido al azar.
+- [X] Tras 5 frutas el nivel pasa a 2; en el nivel N el tick dura `max(60, 150 − 10 × (N − 1))` ms.
+- [X] Chocar con un borde o con el propio cuerpo abre el modal FIN DEL JUEGO con la puntuación real.
+- [x] El HUD de React muestra puntuación y nivel reales y no muestra vidas; el canvas no dibuja texto de HUD.
+- [x] La puntuación emitida nunca supera `10000000`.
+- [x] JUGAR DE NUEVO reinicia la partida (score 0, nivel 1, longitud 3) y cierra el modal; FIN abre el modal y detiene el juego.
+- [x] PAUSA, `P` y ocultar la pestaña congelan la serpiente, sin avance múltiple de ticks al reanudar.
+- [x] Con el modal abierto se puede escribir en el input de iniciales y las teclas no mueven la serpiente.
+- [x] Las flechas no hacen scroll de la página durante la partida.
+- [x] Tras SALIR y volver varias veces no hay loops duplicados (la serpiente va a velocidad normal) ni errores en consola.
+- [x] A 375px, 768px y 1440px el canvas mantiene 4:3, se ve pixelado sin desenfoque y no hay scroll horizontal.
+- [x] En emulación táctil se ve "REQUIERE TECLADO".
+- [x] GUARDAR PUNTUACIÓN inserta una fila con `game_id = 'snake'`, iniciales en mayúsculas y la puntuación real; en error se puede reintentar sin perder la puntuación.
+- [x] La fila aparece en el top 10 de `/juegos/snake` y en la pestaña `snake` del Salón; `best` y `plays` son correctos.
+- [x] `rocas`, `tetris` y `arkanoid` siguen funcionando igual (partida, guardado, leaderboard).
+- [x] Los juegos sin motor (p. ej. `/juegos/gloton/jugar`) siguen con el reproductor mock.
+- [x] `references/source-assets/snake-assets/` queda sin modificar.
+- [x] No quedan filas de prueba en `scores`.
 
 ---
 
