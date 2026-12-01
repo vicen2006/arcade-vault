@@ -1,6 +1,6 @@
 # SPEC 08 — Juego Arkanoid en la plataforma
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depends on:** SPEC 05, SPEC 06, SPEC 07
 > **Date:** 2026-12-01
 > **Objective:** Portar a TypeScript el Arkanoid de `references/started-games/04-arkanoid/` como motor en `lib/games/arkanoid/`, montarlo en el reproductor de la entrada `arkanoid` (renombrada desde `bloque-buster`) mediante `GAME_REGISTRY` y guardar sus puntuaciones en el leaderboard.
@@ -140,41 +140,41 @@ Cada paso deja la app arrancable con `npm run dev`.
 
 ## Acceptance criteria
 
-- [ ] `npm run build`, `npm run lint` y `npx tsc --noEmit` terminan sin errores.
-- [ ] Existen `lib/games/arkanoid/constants.ts`, `sprites.ts`, `audio.ts`, `entities.ts`, `engine.ts` y `components/games/arkanoid-canvas.tsx`.
-- [ ] `rocas`, `tetris` y `arkanoid` están en `GAME_REGISTRY` y `GamePlayer` no contiene ramas por id de juego.
-- [ ] `games` tiene la fila `arkanoid` con `title = 'ARKANOID'`, `cat = 'ARCADE'`, `cover = 'cover-bricks'`, `color = 'cyan'`, `sort_order = 1` y los mismos `short` y `long` que tenía `bloque-buster`; `bloque-buster` ya no existe.
-- [ ] `/juegos/arkanoid` muestra la portada y textos del catálogo; `/juegos/bloque-buster` devuelve 404.
-- [ ] Controles: `←`/`→` y `A`/`D` mueven el paddle a 420 px/s; mover el ratón sobre el canvas centra el paddle en el cursor; `Espacio` o clic lanzan la bola; `P` pausa.
-- [ ] La bola sale pegada al paddle y se lanza con un ángulo de ±15° respecto a la vertical.
-- [ ] El rebote en el paddle cambia el ángulo según el punto de impacto, hasta ±60° en los extremos.
-- [ ] El nivel 1 tiene 6 filas de 15 bloques y los 5 niveles coinciden con `LEVELS` del original.
-- [ ] Un bloque de color se rompe de 1 golpe y suma 10; gris (`g`) necesita 2 y suma 20; metal (`m`) necesita 3 y suma 30.
-- [ ] Romper un bloque muestra la animación de 4 frames en 150 ms y suena `break-sound.mp3`; rebotar en pared, paddle o bloque no destruido suena `ball-bounce.mp3`.
-- [ ] En el nivel N la bola va a `300 + 25 × (N − 1)` px/s y el paddle mide `96 − 8 × (N − 1)` px.
-- [ ] Al despejar los niveles 1–4 aparece NIVEL COMPLETADO en el canvas; `Espacio`, `Enter` o clic cargan el siguiente con la bola pegada al paddle; puntos y vidas se conservan.
-- [ ] Si la bola cae por abajo se pierde una vida y vuelve pegada al paddle; con 0 vidas se abre el modal FIN DEL JUEGO con la puntuación real.
-- [ ] Al despejar el nivel 5 se abre el modal FIN DEL JUEGO con la puntuación real.
-- [ ] El HUD de React muestra puntuación, vidas y nivel reales; el canvas no dibuja texto de PUNTOS, NIVEL ni VIDAS.
-- [ ] La puntuación emitida nunca supera `10000000`.
-- [ ] El botón de silencio cambia entre 🔊 y 🔇, actualiza `aria-pressed` y no suena nada en silencio.
-- [ ] El silencio persiste al recargar (`arkanoid-sound`); con `localStorage` vacío, inválido o no disponible el juego arranca con sonido y sin errores.
-- [ ] Tras pulsar el botón de silencio, `Espacio` lanza la bola y no reactiva el botón.
-- [ ] No hay errores de autoplay en consola antes de la primera interacción.
-- [ ] JUGAR DE NUEVO reinicia la partida (score 0, 3 vidas, nivel 1) y cierra el modal; FIN abre el modal y detiene el juego.
-- [ ] PAUSA, `P` y ocultar la pestaña congelan bola, paddle y animaciones de rotura, sin salto de `dt` al reanudar.
-- [ ] En pausa, mover el ratón o hacer clic sobre el canvas no mueve el paddle ni lanza la bola.
-- [ ] Con el modal abierto se puede escribir en el input de iniciales y las teclas no mueven el paddle.
-- [ ] Las flechas y `Espacio` no hacen scroll de la página durante la partida.
-- [ ] Tras SALIR y volver varias veces no hay loops duplicados (la bola va a velocidad normal) ni errores en consola.
-- [ ] A 375px, 768px y 1440px el canvas mantiene 3:4, se ve pixelado sin desenfoque y no hay scroll horizontal.
-- [ ] En emulación táctil se ve "REQUIERE TECLADO" sin tapar el botón de silencio.
-- [ ] GUARDAR PUNTUACIÓN inserta una fila con `game_id = 'arkanoid'`, iniciales en mayúsculas y la puntuación real; en error se puede reintentar sin perder la puntuación.
-- [ ] La fila aparece en el top 10 de `/juegos/arkanoid` y en la pestaña `arkanoid` del Salón; `best` y `plays` son correctos.
-- [ ] `rocas` y `tetris` siguen funcionando igual (partida, guardado, leaderboard).
-- [ ] Los juegos sin motor (p. ej. `/juegos/serpentina/jugar`) siguen con el reproductor mock.
-- [ ] `references/started-games/04-arkanoid/` queda sin modificar.
-- [ ] No quedan filas de prueba en `scores`.
+- [X] `npm run build`, `npm run lint` y `npx tsc --noEmit` terminan sin errores.
+- [X] Existen `lib/games/arkanoid/constants.ts`, `sprites.ts`, `audio.ts`, `entities.ts`, `engine.ts` y `components/games/arkanoid-canvas.tsx`.
+- [X] `rocas`, `tetris` y `arkanoid` están en `GAME_REGISTRY` y `GamePlayer` no contiene ramas por id de juego.
+- [X] `games` tiene la fila `arkanoid` con `title = 'ARKANOID'`, `cat = 'ARCADE'`, `cover = 'cover-bricks'`, `color = 'cyan'`, `sort_order = 1` y los mismos `short` y `long` que tenía `bloque-buster`; `bloque-buster` ya no existe.
+- [X] `/juegos/arkanoid` muestra la portada y textos del catálogo; `/juegos/bloque-buster` devuelve 404.
+- [X] Controles: `←`/`→` y `A`/`D` mueven el paddle a 420 px/s; mover el ratón sobre el canvas centra el paddle en el cursor; `Espacio` o clic lanzan la bola; `P` pausa.
+- [X] La bola sale pegada al paddle y se lanza con un ángulo de ±15° respecto a la vertical.
+- [X] El rebote en el paddle cambia el ángulo según el punto de impacto, hasta ±60° en los extremos.
+- [X] El nivel 1 tiene 6 filas de 15 bloques y los 5 niveles coinciden con `LEVELS` del original.
+- [X] Un bloque de color se rompe de 1 golpe y suma 10; gris (`g`) necesita 2 y suma 20; metal (`m`) necesita 3 y suma 30.
+- [X] Romper un bloque muestra la animación de 4 frames en 150 ms y suena `break-sound.mp3`; rebotar en pared, paddle o bloque no destruido suena `ball-bounce.mp3`.
+- [X] En el nivel N la bola va a `300 + 25 × (N − 1)` px/s y el paddle mide `96 − 8 × (N − 1)` px.
+- [X] Al despejar los niveles 1–4 aparece NIVEL COMPLETADO en el canvas; `Espacio`, `Enter` o clic cargan el siguiente con la bola pegada al paddle; puntos y vidas se conservan.
+- [X] Si la bola cae por abajo se pierde una vida y vuelve pegada al paddle; con 0 vidas se abre el modal FIN DEL JUEGO con la puntuación real.
+- [X] Al despejar el nivel 5 se abre el modal FIN DEL JUEGO con la puntuación real.
+- [X] El HUD de React muestra puntuación, vidas y nivel reales; el canvas no dibuja texto de PUNTOS, NIVEL ni VIDAS.
+- [X] La puntuación emitida nunca supera `10000000`.
+- [X] El botón de silencio cambia entre 🔊 y 🔇, actualiza `aria-pressed` y no suena nada en silencio.
+- [X] El silencio persiste al recargar (`arkanoid-sound`); con `localStorage` vacío, inválido o no disponible el juego arranca con sonido y sin errores.
+- [X] Tras pulsar el botón de silencio, `Espacio` lanza la bola y no reactiva el botón.
+- [X] No hay errores de autoplay en consola antes de la primera interacción.
+- [X] JUGAR DE NUEVO reinicia la partida (score 0, 3 vidas, nivel 1) y cierra el modal; FIN abre el modal y detiene el juego.
+- [X] PAUSA, `P` y ocultar la pestaña congelan bola, paddle y animaciones de rotura, sin salto de `dt` al reanudar.
+- [X] En pausa, mover el ratón o hacer clic sobre el canvas no mueve el paddle ni lanza la bola.
+- [X] Con el modal abierto se puede escribir en el input de iniciales y las teclas no mueven el paddle.
+- [X] Las flechas y `Espacio` no hacen scroll de la página durante la partida.
+- [X] Tras SALIR y volver varias veces no hay loops duplicados (la bola va a velocidad normal) ni errores en consola.
+- [X] A 375px, 768px y 1440px el canvas mantiene 3:4, se ve pixelado sin desenfoque y no hay scroll horizontal.
+- [X] En emulación táctil se ve "REQUIERE TECLADO" sin tapar el botón de silencio.
+- [X] GUARDAR PUNTUACIÓN inserta una fila con `game_id = 'arkanoid'`, iniciales en mayúsculas y la puntuación real; en error se puede reintentar sin perder la puntuación.
+- [X] La fila aparece en el top 10 de `/juegos/arkanoid` y en la pestaña `arkanoid` del Salón; `best` y `plays` son correctos.
+- [X] `rocas` y `tetris` siguen funcionando igual (partida, guardado, leaderboard).
+- [X] Los juegos sin motor (p. ej. `/juegos/serpentina/jugar`) siguen con el reproductor mock.
+- [X] `references/started-games/04-arkanoid/` queda sin modificar.
+- [X] No quedan filas de prueba en `scores`.
 
 ---
 

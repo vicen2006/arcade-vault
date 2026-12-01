@@ -49,8 +49,9 @@ export interface ArkanoidEngine {
 
 type Mode = "ready" | "playing" | "levelcomplete" | "ended";
 
-// Teclas con las que el navegador haría scroll o activaría un botón enfocado
-const GAME_KEYS = ["ArrowLeft", "ArrowRight", "Space"];
+// Teclas con las que el navegador haría scroll o activaría un botón enfocado.
+// ArrowUp y ArrowDown no se usan en el juego, pero no deben desplazar la página
+const GAME_KEYS = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Space"];
 
 // Teclas que el usuario escribe en un campo de formulario no son del juego
 const isEditable = (target: EventTarget | null) =>
