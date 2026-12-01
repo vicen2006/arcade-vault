@@ -1,6 +1,6 @@
 # SPEC 07 — Juego Tetris en la plataforma
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depends on:** SPEC 05, SPEC 06
 > **Date:** 2026-12-01
 > **Objective:** Portar a TypeScript el núcleo del Tetris de `references/started-games/03-tetris/` (con skins, efectos de limpieza y sonido) como motor en `lib/games/tetris/`, montarlo en el reproductor de la entrada `tetris` mediante un registro genérico de juegos y guardar sus puntuaciones en el leaderboard.
@@ -161,48 +161,48 @@ Cada paso deja la app arrancable con `npm run dev`.
 
 ## Acceptance criteria
 
-- [ ] `npm run build`, `npm run lint` y `npx tsc --noEmit` terminan sin errores.
-- [ ] Existen `lib/games/types.ts`, `lib/games/registry.ts`, `lib/games/tetris/constants.ts`, `entities.ts`, `engine.ts` y `components/games/tetris-canvas.tsx`.
-- [ ] `rocas` y `tetris` están en `GAME_REGISTRY` y `GamePlayer` no contiene ramas por id de juego.
-- [ ] `rocas` sigue funcionando igual (partida, pausa, modal, guardado, leaderboard) tras el refactor.
-- [ ] Los juegos sin motor (p. ej. `/juegos/serpentina/jugar`) siguen con el reproductor mock.
-- [ ] En `/juegos/tetris/jugar` el tablero es 10x20 y aparecen solo las 7 piezas clásicas (ni tuerca, Y, U, +, single ni powerups).
-- [ ] Controles: `←` `→` mueven, `↑` y `X` rotan en sentido horario, `↓` baja una fila, `Espacio` hace hard drop, `C` y `Shift` reservan una pieza, `P` pausa.
-- [ ] La rotación usa los desplazamientos `[0, -1, 1, -2, 2]` y se descarta si ninguno cabe.
-- [ ] HOLD solo se puede usar una vez por pieza y NEXT muestra la siguiente pieza.
-- [ ] El fantasma muestra dónde aterrizará la pieza actual.
-- [ ] Soft drop suma 1 punto por fila y hard drop 2 puntos por celda recorrida.
-- [ ] Despejar 1, 2, 3 y 4 líneas con combo 1 suma 100, 300, 500 y 800 × nivel.
-- [ ] Despejar líneas en fijaciones consecutivas multiplica la puntuación por el combo; una fijación sin despeje lo reinicia.
-- [ ] Un T-spin puntúa 400 / 800 / 1200 / 1600 según 0–3 líneas, × nivel × combo, y muestra el banner T-SPIN.
-- [ ] Un despeje difícil (4 líneas o T-spin con líneas) tras otro suma ×1.5 a la base; uno de 1–3 líneas rompe la cadena.
-- [ ] Dejar el tablero vacío tras despejar suma `2000 × nivel` y muestra el banner PERFECT CLEAR.
-- [ ] El nivel sube cada 10 líneas y el intervalo de caída sigue `max(100, 1000 - (nivel - 1) × 90)` ms.
-- [ ] El HUD de React muestra puntuación, nivel y líneas reales y no muestra vidas; el panel del canvas muestra NEXT, HOLD, COMBO y B2B.
-- [ ] Existen `lib/games/tetris/skins.ts`, `audio.ts` y `effects.ts`.
-- [ ] Hay 4 skins seleccionables (Retro, Neón, Pastel, Pixel art) y cambian al instante tablero, fantasma, NEXT, HOLD y fondo, también en pausa y en game over.
-- [ ] En Neón el fondo del canvas es negro y los bloques tienen brillo; en Pastel tienen esquinas redondeadas; en Pixel art muestran damero.
-- [ ] Al despejar líneas se ven el flash blanco (150 ms), las partículas, el `+puntos` flotante y el pulso del texto `COMBO xN` cuando `combo > 1`.
-- [ ] Con la partida en pausa los efectos no avanzan y al reanudar continúan sin saltos.
-- [ ] Al despejar líneas suena el arpegio con tono creciente según el combo; un despeje difícil usa onda cuadrada; Perfect Clear suena la fanfarria; perder un combo mayor que 1 suena el tono grave; un T-spin sin líneas suena el blip.
-- [ ] El botón de silencio cambia entre 🔊 y 🔇, actualiza `aria-pressed` y no suena nada en silencio.
-- [ ] Skin y silencio persisten al recargar (`tetris-skin`, `tetris-sound`); con `localStorage` vacío, inválido o no disponible el juego arranca en Retro con sonido activo y sin errores.
-- [ ] Tras usar el selector de skin o el botón de silencio, `Espacio` hace hard drop y no reactiva el control.
-- [ ] No hay sonido antes de la primera interacción del usuario (sin errores de autoplay en consola) y al salir del juego se cierra el `AudioContext`.
-- [ ] La puntuación emitida nunca supera `10000000`.
-- [ ] Al fallar el spawn de una pieza se abre el modal FIN DEL JUEGO con la puntuación real.
-- [ ] JUGAR DE NUEVO reinicia la partida (score 0, nivel 1, 0 líneas) y cierra el modal; FIN abre el modal y detiene el juego.
-- [ ] PAUSA, `P` y ocultar la pestaña congelan el juego sin salto de `dt` ni caída instantánea al reanudar.
-- [ ] Con el modal abierto se puede escribir en el input de iniciales y las teclas no mueven la pieza.
-- [ ] Las flechas y `Espacio` no hacen scroll de la página durante la partida.
-- [ ] Tras SALIR y volver varias veces no hay loops duplicados (la caída va a velocidad normal) ni errores en consola.
-- [ ] A 375px, 768px y 1440px el canvas mantiene 3:4 y no hay scroll horizontal.
-- [ ] En emulación táctil se ve "REQUIERE TECLADO".
-- [ ] GUARDAR PUNTUACIÓN inserta una fila con iniciales en mayúsculas y la puntuación real; en error se puede reintentar sin perder la puntuación.
-- [ ] La fila aparece en el top 10 de `/juegos/tetris` y en la pestaña `tetris` del Salón; `best` y `plays` son correctos.
-- [ ] La fila `tetris` de `games` conserva `title`, `short`, `long`, `cat`, `cover` y `color`.
-- [ ] `references/started-games/03-tetris/` queda sin modificar.
-- [ ] No quedan filas de prueba en `scores`.
+- [X] `npm run build`, `npm run lint` y `npx tsc --noEmit` terminan sin errores.
+- [X] Existen `lib/games/types.ts`, `lib/games/registry.ts`, `lib/games/tetris/constants.ts`, `entities.ts`, `engine.ts` y `components/games/tetris-canvas.tsx`.
+- [X] `rocas` y `tetris` están en `GAME_REGISTRY` y `GamePlayer` no contiene ramas por id de juego.
+- [X] `rocas` sigue funcionando igual (partida, pausa, modal, guardado, leaderboard) tras el refactor.
+- [X] Los juegos sin motor (p. ej. `/juegos/serpentina/jugar`) siguen con el reproductor mock.
+- [X] En `/juegos/tetris/jugar` el tablero es 10x20 y aparecen solo las 7 piezas clásicas (ni tuerca, Y, U, +, single ni powerups).
+- [X] Controles: `←` `→` mueven, `↑` y `X` rotan en sentido horario, `↓` baja una fila, `Espacio` hace hard drop, `C` y `Shift` reservan una pieza, `P` pausa.
+- [X] La rotación usa los desplazamientos `[0, -1, 1, -2, 2]` y se descarta si ninguno cabe.
+- [X] HOLD solo se puede usar una vez por pieza y NEXT muestra la siguiente pieza.
+- [X] El fantasma muestra dónde aterrizará la pieza actual.
+- [X] Soft drop suma 1 punto por fila y hard drop 2 puntos por celda recorrida.
+- [X] Despejar 1, 2, 3 y 4 líneas con combo 1 suma 100, 300, 500 y 800 × nivel.
+- [X] Despejar líneas en fijaciones consecutivas multiplica la puntuación por el combo; una fijación sin despeje lo reinicia.
+- [X] Un T-spin puntúa 400 / 800 / 1200 / 1600 según 0–3 líneas, × nivel × combo, y muestra el banner T-SPIN.
+- [X] Un despeje difícil (4 líneas o T-spin con líneas) tras otro suma ×1.5 a la base; uno de 1–3 líneas rompe la cadena.
+- [X] Dejar el tablero vacío tras despejar suma `2000 × nivel` y muestra el banner PERFECT CLEAR.
+- [X] El nivel sube cada 10 líneas y el intervalo de caída sigue `max(100, 1000 - (nivel - 1) × 90)` ms.
+- [X] El HUD de React muestra puntuación, nivel y líneas reales y no muestra vidas; el panel del canvas muestra NEXT, HOLD, COMBO y B2B.
+- [X] Existen `lib/games/tetris/skins.ts`, `audio.ts` y `effects.ts`.
+- [X] Hay 4 skins seleccionables (Retro, Neón, Pastel, Pixel art) y cambian al instante tablero, fantasma, NEXT, HOLD y fondo, también en pausa y en game over.
+- [X] En Neón el fondo del canvas es negro y los bloques tienen brillo; en Pastel tienen esquinas redondeadas; en Pixel art muestran damero.
+- [X] Al despejar líneas se ven el flash blanco (150 ms), las partículas, el `+puntos` flotante y el pulso del texto `COMBO xN` cuando `combo > 1`.
+- [X] Con la partida en pausa los efectos no avanzan y al reanudar continúan sin saltos.
+- [X] Al despejar líneas suena el arpegio con tono creciente según el combo; un despeje difícil usa onda cuadrada; Perfect Clear suena la fanfarria; perder un combo mayor que 1 suena el tono grave; un T-spin sin líneas suena el blip.
+- [X] El botón de silencio cambia entre 🔊 y 🔇, actualiza `aria-pressed` y no suena nada en silencio.
+- [X] Skin y silencio persisten al recargar (`tetris-skin`, `tetris-sound`); con `localStorage` vacío, inválido o no disponible el juego arranca en Retro con sonido activo y sin errores.
+- [X] Tras usar el selector de skin o el botón de silencio, `Espacio` hace hard drop y no reactiva el control.
+- [X] No hay sonido antes de la primera interacción del usuario (sin errores de autoplay en consola) y al salir del juego se cierra el `AudioContext`.
+- [X] La puntuación emitida nunca supera `10000000`.
+- [X] Al fallar el spawn de una pieza se abre el modal FIN DEL JUEGO con la puntuación real.
+- [X] JUGAR DE NUEVO reinicia la partida (score 0, nivel 1, 0 líneas) y cierra el modal; FIN abre el modal y detiene el juego.
+- [X] PAUSA, `P` y ocultar la pestaña congelan el juego sin salto de `dt` ni caída instantánea al reanudar.
+- [X] Con el modal abierto se puede escribir en el input de iniciales y las teclas no mueven la pieza.
+- [X] Las flechas y `Espacio` no hacen scroll de la página durante la partida.
+- [X] Tras SALIR y volver varias veces no hay loops duplicados (la caída va a velocidad normal) ni errores en consola.
+- [X] A 375px, 768px y 1440px el canvas mantiene 3:4 y no hay scroll horizontal.
+- [X] En emulación táctil se ve "REQUIERE TECLADO".
+- [X] GUARDAR PUNTUACIÓN inserta una fila con iniciales en mayúsculas y la puntuación real; en error se puede reintentar sin perder la puntuación.
+- [X] La fila aparece en el top 10 de `/juegos/tetris` y en la pestaña `tetris` del Salón; `best` y `plays` son correctos.
+- [X] La fila `tetris` de `games` conserva `title`, `short`, `long`, `cat`, `cover` y `color`.
+- [X] `references/started-games/03-tetris/` queda sin modificar.
+- [X] No quedan filas de prueba en `scores`.
 
 ---
 
