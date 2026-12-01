@@ -17,6 +17,8 @@ import {
   TSPIN_SCORES,
   W,
 } from "./constants";
+import { createAudio } from "./audio";
+import { createEffects, type ClearedRow } from "./effects";
 import { createPiece, drawBlock, drawPiece, rotateCW, type Piece } from "./entities";
 import { colorOf, SKINS, type Skin, type SkinName } from "./skins";
 
@@ -98,7 +100,8 @@ export function createTetrisEngine(
   let state: "playing" | "gameover" = "playing";
   let paused = false;
   let skin: Skin = SKINS.retro;
-  let muted = false;
+  const effects = createEffects();
+  const audio = createAudio();
 
   let destroyed = false;
   let started = false;
@@ -170,6 +173,7 @@ export function createTetrisEngine(
     tspinText = "";
     tspinLeft = 0;
     perfectLeft = 0;
+    effects.reset();
     state = "playing";
     gameOverSent = false;
   }
@@ -224,8 +228,11 @@ export function createTetrisEngine(
 
   function clearLines(tspin: boolean) {
     let cleared = 0;
+    const fullRows: ClearedRow[] = [];
+    const before = score;
     for (let r = ROWS - 1; r >= 0; r--) {
       if (board[r].every((v) => v !== 0)) {
+        fullRows.push({ y: r - cleared, cells: [...board[r]] });
         board.splice(r, 1);
         board.unshift(new Array<number>(COLS).fill(0));
         cleared++;
@@ -240,14 +247,19 @@ export function createTetrisEngine(
       const base = (tspin ? TSPIN_SCORES[cleared] : LINE_SCORES[cleared]) || 0;
       addScore(Math.round(base * level * (b2bBonus ? B2B_MULT : 1) * combo));
       lines += cleared;
-      if (board.every((row) => row.every((v) => v === 0))) {
+      const perfect = board.every((row) => row.every((v) => v === 0));
+      if (perfect) {
         addScore(PERFECT_BONUS * level);
         perfectLeft = PERFECT_FLASH_MS;
       }
       level = Math.max(1, Math.floor(lines / 10) + 1);
       dropInterval = Math.max(100, 1000 - (level - 1) * 90);
+      effects.trigger(fullRows, score - before, combo);
+      audio.playClear(cleared, combo, hard);
+      if (perfect) audio.playPerfect();
     } else if (tspin) {
       addScore(TSPIN_SCORES[0] * level);
+      audio.playTspinBlip();
     }
     if (tspin) {
       tspinText = TSPIN_NAMES[cleared] || TSPIN_NAMES[3];
@@ -265,7 +277,10 @@ export function createTetrisEngine(
   function lockPiece() {
     const tspin = isTSpin();
     merge();
-    if (!clearLines(tspin)) combo = 0;
+    if (!clearLines(tspin)) {
+      if (combo > 1) audio.playBreak();
+      combo = 0;
+    }
     holdUsed = false;
     spawn();
     emitStats();
@@ -416,7 +431,7 @@ export function createTetrisEngine(
 
     c.fillStyle = LABEL_COLOR;
     c.fillText("COMBO", cx, 340);
-    c.font = "bold 20px sans-serif";
+    c.font = `bold ${Math.round(20 + 8 * effects.comboScale())}px sans-serif`;
     c.fillStyle = combo > 1 ? "#ffd54f" : LABEL_COLOR;
     c.fillText(combo > 1 ? `x${combo}` : "—", cx, 368);
 
@@ -444,6 +459,8 @@ export function createTetrisEngine(
     }
     drawPiece(c, skin, current, BLOCK);
 
+    effects.draw(c, skin);
+
     c.textAlign = "center";
     if (tspinLeft > 0) {
       c.fillStyle = colorOf(skin, T_TYPE);
@@ -468,6 +485,7 @@ export function createTetrisEngine(
     const dt = lastTime === null ? 0 : Math.min(ts - lastTime, MAX_DT);
     lastTime = ts;
 
+    effects.update(dt);
     if (state === "playing") {
       if (tspinLeft > 0) tspinLeft = Math.max(0, tspinLeft - dt);
       if (perfectLeft > 0) perfectLeft = Math.max(0, perfectLeft - dt);
@@ -516,13 +534,14 @@ export function createTetrisEngine(
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
       document.removeEventListener("visibilitychange", onVisibilityChange);
+      audio.close();
     },
     setSkin(name: SkinName) {
       skin = SKINS[name] ?? SKINS.retro;
       draw();
     },
     setMuted(value: boolean) {
-      muted = value;
+      audio.setMuted(value);
     },
   };
 }
