@@ -35,6 +35,10 @@ Project skills in `.claude/skills/` (versions pinned in `skills-lock.json`):
 - `/add-game <nombre> [carpeta de references/started-games]` — project skill that writes only the spec for a new playable game (engine + HUD + leaderboard). Never writes code; implementation goes through `/spec-impl`.
 - `/frontend-design` — from `anthropics/skills`.
 
+Subagents in `.claude/agents/`:
+
+- `@game-planner` — decides which new game fits the platform (catalog gaps, feasibility, originality) and hands off to `/add-game`. Read-only except its persistent memory in `.claude/agent-memory/game-planner/` (`memory: project`), where it logs past suggestions and their status.
+
 `.claude/hooks/format-lint.mjs` runs ESLint `--fix` + Prettier on an edited file and strips blank lines from code files (skips `node_modules`, `.next`, `references`). It is not currently registered in `.claude/settings.json`.
 
 ## Architecture
