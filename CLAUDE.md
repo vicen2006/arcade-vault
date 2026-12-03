@@ -38,7 +38,7 @@ Project skills in `.claude/skills/` (versions pinned in `skills-lock.json`):
 Subagents in `.claude/agents/`:
 
 - `@game-planner` — decides which new game fits the platform (catalog gaps, feasibility, originality) and hands off to `/add-game`. Read-only except its persistent memory in `.claude/agent-memory/game-planner/` (`memory: project`), where it logs past suggestions and their status.
-- `@game-jam <tema>` — given a theme, designs 3 distinct games and writes one full spec per game in `specs/game-jam/<game-id>/NN-juego-<game-id>.md` (same format as specs 07–09). Writes only specs; to implement one, move it to `specs/` and run `/spec-impl`.
+- `@game-jam <tema>` — given a theme, designs 3 distinct games and writes one full spec per game in `specs/game-jam/<tema>/NN-juego-<game-id>.md` (one folder per jam) (same format as specs 07–09). Writes only specs; to implement one, move it to `specs/` and run `/spec-impl`.
 
 `.claude/hooks/format-lint.mjs` runs ESLint `--fix` + Prettier on an edited file and strips blank lines from code files (skips `node_modules`, `.next`, `references`). It is not currently registered in `.claude/settings.json`.
 
