@@ -35,6 +35,12 @@ Project skills in `.claude/skills/` (versions pinned in `skills-lock.json`):
 - `/add-game <nombre> [carpeta de references/started-games]` — project skill that writes only the spec for a new playable game (engine + HUD + leaderboard). Never writes code; implementation goes through `/spec-impl`.
 - `/frontend-design` — from `anthropics/skills`.
 
+Subagents in `.claude/agents/`:
+
+- `@game-planner` — decides which new game fits the platform (catalog gaps, feasibility, originality) and hands off to `/add-game`. Read-only except its persistent memory in `.claude/agent-memory/game-planner/` (`memory: project`), where it logs past suggestions and their status.
+- `@game-jam <tema>` — given a theme, designs 3 distinct games and writes one full spec per game in `specs/game-jam/<tema>/NN-juego-<game-id>.md` (one folder per jam) (same format as specs 07–09). Writes only specs; to implement one, move it to `specs/` and run `/spec-impl`.
+- `@skin-designer <id>` — applies `clasico` (default), `retro` and `neon` skins to ONE game named by the user (pattern: `lib/games/tetris/skins.ts`), verifies with tsc/lint and updates `references/game-with-themes.md` (registry of which games have skins). Without an id it changes nothing and asks for one.
+
 `.claude/hooks/format-lint.mjs` runs ESLint `--fix` + Prettier on an edited file and strips blank lines from code files (skips `node_modules`, `.next`, `references`). It is not currently registered in `.claude/settings.json`.
 
 ## Architecture
@@ -57,7 +63,7 @@ Each playable game is a framework-free TS engine plus a React canvas wrapper:
 
 The list of implemented games (id, title, category, color, short description) lives in `references/implemented-games/juegos-implementados.md`. Read it when the task involves the implemented games, and add a row there when a new game is implemented. Catalog ids not in that file still use the mock player. Renaming a catalog id needs a migration (see `supabase/migrations/20261201000000_rename_caida_to_tetris.sql`).
 
-`references/` holds the original vanilla-JS games (`started-games/`), source assets and UI templates. Read-only: never modify it, except `implemented-games/juegos-implementados.md`.
+`references/` holds the original vanilla-JS games (`started-games/`), source assets and UI templates. Read-only: never modify it, except `implemented-games/juegos-implementados.md` and `game-with-themes.md`.
 
 ## Setup notes
 

@@ -1,23 +1,19 @@
 import {
   H,
-  HYPER_COLOR,
   HYPER_DURATION,
   NOVA_CHANCE,
-  NOVA_COLOR,
   NOVA_FLASH,
   POINTS,
   POWERUP_CHANCE,
   POWERUP_TYPES,
-  SHIELD_COLOR,
   SHIELD_DURATION,
   SHIELD_RADIUS,
-  SLOW_COLOR,
   SLOW_DURATION,
   SLOW_FACTOR,
-  TRIPLE_COLOR,
   TRIPLE_DURATION,
   W,
 } from "./constants";
+import { DEFAULT_SKIN, SKINS, type Skin, type SkinName } from "./skins";
 import {
   Asteroid,
   Bullet,
@@ -47,6 +43,7 @@ export interface AsteroidsEngine {
   resume(): void;
   restart(): void; // equivale a initGame()
   destroy(): void;
+  setSkin(name: SkinName): void; // redibuja aunque esté en pausa o game over
 }
 
 type GameState = "playing" | "dead" | "gameover";
@@ -102,6 +99,7 @@ export function createAsteroidsEngine(
   let lastTime: number | null = null;
   let frameId = 0;
   let lastStats: AsteroidsStats | null = null;
+  let skin: Skin = SKINS[DEFAULT_SKIN];
 
   // ── Input ───────────────────────────────────────────────────────────────────
   const keys: Record<string, boolean> = {};
@@ -420,10 +418,10 @@ export function createAsteroidsEngine(
 
     let row = 0;
     const timers: [number, string, string][] = [
-      [tripleShotTimer, TRIPLE_COLOR, "TRIPLE"],
-      [shieldTimer, SHIELD_COLOR, "ESCUDO"],
-      [slowTimer, SLOW_COLOR, "LENTO"],
-      [hyperTimer, HYPER_COLOR, "HIPER"],
+      [tripleShotTimer, skin.powerUps.triple, "TRIPLE"],
+      [shieldTimer, skin.powerUps.shield, "ESCUDO"],
+      [slowTimer, skin.powerUps.slow, "LENTO"],
+      [hyperTimer, skin.powerUps.hyper, "HIPER"],
     ];
     for (const [timer, color, label] of timers) {
       if (timer <= 0) continue;
@@ -433,32 +431,61 @@ export function createAsteroidsEngine(
     }
 
     if (hasNova) {
-      g.fillStyle = NOVA_COLOR;
+      g.fillStyle = skin.powerUps.nova;
       g.textAlign = "right";
       g.fillText("NOVA [B]", W - 14, 26);
     }
   }
 
-  function draw(g: CanvasRenderingContext2D) {
-    g.fillStyle = "#000";
-    g.fillRect(0, 0, W, H);
+  // Cuadrícula tenue de fondo (skins con `grid`)
+  function drawGrid(g: CanvasRenderingContext2D, color: string) {
+    const STEP = 40;
+    g.save();
+    g.strokeStyle = color;
+    g.lineWidth = 1;
+    g.beginPath();
+    for (let x = STEP; x < W; x += STEP) {
+      g.moveTo(x + 0.5, 0);
+      g.lineTo(x + 0.5, H);
+    }
+    for (let y = STEP; y < H; y += STEP) {
+      g.moveTo(0, y + 0.5);
+      g.lineTo(W, y + 0.5);
+    }
+    g.stroke();
+    g.restore();
+  }
 
-    particles.forEach((p) => p.draw(g));
-    asteroids.forEach((a) => a.draw(g));
-    bullets.forEach((b) => b.draw(g));
-    if (powerUp) powerUp.draw(g);
-    if (novaItem) novaItem.draw(g);
-    ship.draw(g, hyperTimer, shieldTimer);
+  // Scanlines CRT: una franja oscura de 1px cada 3px (skins con `scanlines`)
+  function drawScanlines(g: CanvasRenderingContext2D, color: string) {
+    g.save();
+    g.fillStyle = color;
+    for (let y = 0; y < H; y += 3) g.fillRect(0, y, W, 1);
+    g.restore();
+  }
+
+  function draw(g: CanvasRenderingContext2D) {
+    g.fillStyle = skin.bg;
+    g.fillRect(0, 0, W, H);
+    if (skin.grid) drawGrid(g, skin.grid);
+
+    particles.forEach((p) => p.draw(g, skin));
+    asteroids.forEach((a) => a.draw(g, skin));
+    bullets.forEach((b) => b.draw(g, skin));
+    if (powerUp) powerUp.draw(g, skin);
+    if (novaItem) novaItem.draw(g, skin);
+    ship.draw(g, skin, hyperTimer, shieldTimer);
 
     if (novaFlash > 0) {
       g.save();
       g.globalAlpha = (0.6 * novaFlash) / NOVA_FLASH;
-      g.fillStyle = NOVA_COLOR;
+      g.fillStyle = skin.powerUps.nova;
       g.fillRect(0, 0, W, H);
       g.restore();
     }
 
     drawHUD(g);
+    if (skin.scanlines) drawScanlines(g, skin.scanlines);
   }
 
   // ── Loop principal ──────────────────────────────────────────────────────────
@@ -506,6 +533,11 @@ export function createAsteroidsEngine(
       window.removeEventListener("keyup", onKeyUp);
       window.removeEventListener("blur", onBlur);
       document.removeEventListener("visibilitychange", onVisibilityChange);
+    },
+    setSkin(name: SkinName) {
+      skin = SKINS[name] ?? SKINS[DEFAULT_SKIN];
+      // El bucle no dibuja en pausa: se redibuja aquí para ver el cambio al momento
+      if (!destroyed) draw(ctx);
     },
   };
 }

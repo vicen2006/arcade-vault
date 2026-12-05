@@ -830,7 +830,7 @@
     outline: 2px solid var(--yellow);
     outline-offset: 1px;
   }
-  /* SNAKE: canvas 4:3 (640x480) que llena el CRT 4:3. Sin barras: no hay botones que alojar. */
+  /* SNAKE: canvas 4:3 (640x480) que llena el CRT 4:3. Sin barras: el selector de skin va superpuesto sobre el canvas. */
   .snake-wrap {
     position: absolute; inset: 0;
     background: #000;
