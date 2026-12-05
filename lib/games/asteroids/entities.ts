@@ -1,12 +1,10 @@
 import {
   BULLET_SPEED,
   H,
-  HYPER_COLOR,
   HYPER_MAX_SPEED,
   HYPER_THRUST,
   POWERUP_STYLE,
   RADII,
-  SHIELD_COLOR,
   SHIELD_RADIUS,
   SHIP_DRAG,
   SHIP_MAX_SPEED,
@@ -17,6 +15,7 @@ import {
   W,
   type PowerUpType,
 } from "./constants";
+import { applyGlow, type Skin } from "./skins";
 
 // ── Utils ─────────────────────────────────────────────────────────────────────
 export const wrap = (v: number, max: number) => ((v % max) + max) % max;
@@ -63,11 +62,19 @@ export class Bullet {
     if (this.ttl <= 0) this.dead = true;
   }
 
-  draw(ctx: CanvasRenderingContext2D) {
-    ctx.fillStyle = "#fff";
-    ctx.beginPath();
-    ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-    ctx.fill();
+  draw(ctx: CanvasRenderingContext2D, skin: Skin) {
+    ctx.save();
+    ctx.fillStyle = skin.bullet;
+    applyGlow(ctx, skin, skin.bullet, 0.7);
+    if (skin.style === "pixel") {
+      // Bala cuadrada de 4x4 alineada a píxel
+      ctx.fillRect(Math.round(this.x) - 2, Math.round(this.y) - 2, 4, 4);
+    } else {
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
   }
 }
 
@@ -120,18 +127,23 @@ export class Asteroid {
     ];
   }
 
-  draw(ctx: CanvasRenderingContext2D) {
+  draw(ctx: CanvasRenderingContext2D, skin: Skin) {
     ctx.save();
     ctx.translate(this.x, this.y);
     ctx.rotate(this.rot);
-    ctx.strokeStyle = "#fff";
-    ctx.lineWidth = 1.5;
-    ctx.lineJoin = "round";
+    ctx.strokeStyle = skin.asteroid;
+    ctx.lineWidth = skin.lineWidth;
+    ctx.lineJoin = skin.style === "pixel" ? "miter" : "round";
+    applyGlow(ctx, skin, skin.asteroid);
     ctx.beginPath();
     ctx.moveTo(this.verts[0][0], this.verts[0][1]);
     for (let i = 1; i < this.verts.length; i++)
       ctx.lineTo(this.verts[i][0], this.verts[i][1]);
     ctx.closePath();
+    if (skin.asteroidFill !== "transparent") {
+      ctx.fillStyle = skin.asteroidFill;
+      ctx.fill();
+    }
     ctx.stroke();
     ctx.restore();
   }
@@ -164,22 +176,31 @@ export class PowerUp {
     if (this.ttl <= 0) this.dead = true;
   }
 
-  draw(ctx: CanvasRenderingContext2D) {
+  draw(ctx: CanvasRenderingContext2D, skin: Skin) {
     // Parpadeo cuando está por expirar
     if (this.ttl < 2 && Math.floor(this.ttl * 6) % 2 === 0) return;
 
-    const color = POWERUP_STYLE[this.type].color;
+    const color = skin.powerUps[this.type];
+    ctx.save();
     ctx.strokeStyle = color;
     ctx.fillStyle = color;
-    ctx.lineWidth = 1.5;
+    ctx.lineWidth = skin.style === "pixel" ? 2 : 1.5;
+    applyGlow(ctx, skin, color, 0.8);
     ctx.beginPath();
-    ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+    if (skin.style === "pixel") {
+      // Caja cuadrada en vez de círculo
+      const r = this.radius;
+      ctx.rect(Math.round(this.x - r), Math.round(this.y - r), r * 2, r * 2);
+    } else {
+      ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+    }
     ctx.stroke();
     ctx.font = "bold 14px monospace";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(POWERUP_STYLE[this.type].label, this.x, this.y + 1);
     ctx.textBaseline = "alphabetic";
+    ctx.restore();
   }
 }
 
@@ -267,6 +288,7 @@ export class Ship {
 
   draw(
     ctx: CanvasRenderingContext2D,
+    skin: Skin,
     hyperTimer: number,
     shieldTimer: number,
   ) {
@@ -278,9 +300,10 @@ export class Ship {
     ctx.save();
     ctx.translate(this.x, this.y);
     ctx.rotate(this.angle);
-    ctx.strokeStyle = "#fff";
-    ctx.lineWidth = 1.5;
-    ctx.lineJoin = "round";
+    ctx.strokeStyle = skin.ship;
+    ctx.lineWidth = skin.lineWidth;
+    ctx.lineJoin = skin.style === "pixel" ? "miter" : "round";
+    applyGlow(ctx, skin, skin.ship);
 
     // Silueta clásica: triángulo con muesca trasera
     ctx.beginPath();
@@ -300,8 +323,9 @@ export class Ship {
       ctx.moveTo(-8, -4);
       ctx.lineTo(-8 - (hyper ? rand(14, 26) : rand(6, 14)), 0);
       ctx.lineTo(-8, 4);
-      ctx.strokeStyle =
-        hyper && !blink ? HYPER_COLOR : "rgba(255, 130, 0, 0.85)";
+      const flame = hyper && !blink ? skin.powerUps.hyper : skin.flame;
+      ctx.strokeStyle = flame;
+      applyGlow(ctx, skin, flame);
       ctx.stroke();
     }
 
@@ -314,8 +338,9 @@ export class Ship {
     ) {
       ctx.save();
       ctx.globalAlpha = 0.5 + 0.3 * Math.sin(performance.now() / 120);
-      ctx.strokeStyle = SHIELD_COLOR;
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = skin.powerUps.shield;
+      ctx.lineWidth = skin.style === "pixel" ? 3 : 2;
+      applyGlow(ctx, skin, skin.powerUps.shield);
       ctx.beginPath();
       ctx.arc(this.x, this.y, SHIELD_RADIUS, 0, Math.PI * 2);
       ctx.stroke();
@@ -352,13 +377,22 @@ export class Particle {
     if (this.ttl <= 0) this.dead = true;
   }
 
-  draw(ctx: CanvasRenderingContext2D) {
-    const alpha = this.ttl / this.life;
-    ctx.strokeStyle = `rgba(255,255,255,${alpha.toFixed(2)})`;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(this.x, this.y);
-    ctx.lineTo(this.x - this.vx * 0.05, this.y - this.vy * 0.05);
-    ctx.stroke();
+  draw(ctx: CanvasRenderingContext2D, skin: Skin) {
+    ctx.save();
+    ctx.globalAlpha = this.ttl / this.life;
+    if (skin.style === "pixel") {
+      // Chispa cuadrada de 3x3
+      ctx.fillStyle = skin.particle;
+      ctx.fillRect(Math.round(this.x) - 1, Math.round(this.y) - 1, 3, 3);
+    } else {
+      ctx.strokeStyle = skin.particle;
+      ctx.lineWidth = 1;
+      applyGlow(ctx, skin, skin.particle, 0.5);
+      ctx.beginPath();
+      ctx.moveTo(this.x, this.y);
+      ctx.lineTo(this.x - this.vx * 0.05, this.y - this.vy * 0.05);
+      ctx.stroke();
+    }
+    ctx.restore();
   }
 }

@@ -9,7 +9,7 @@ Este archivo lo mantiene `@skin-designer`: actualiza la fila del juego cada vez 
 | `tetris`   | `lib/games/tetris/`    | ❌      | ⚠️    | ✅   | pastel, pixel | incompleto | —     |
 | `arkanoid` | `lib/games/arkanoid/`  | ❌      | ❌    | ❌   | —             | sin skins  | —     |
 | `snake`    | `lib/games/snake/`     | ❌      | ❌    | ❌   | —             | sin skins  | —     |
-| `rocas`    | `lib/games/asteroids/` | ❌      | ❌    | ❌   | —             | sin skins  | —     |
+| `rocas`    | `lib/games/asteroids/` | ✅      | ✅    | ✅   | —             | completo   | 2026-12-05 |
 
 Leyenda: ✅ cumple · ⚠️ existe pero no cumple la norma · ❌ falta.
 
