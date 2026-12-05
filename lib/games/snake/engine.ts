@@ -1,14 +1,10 @@
 import {
   BASE_TICK_MS,
-  BG,
-  BODY,
   CELL,
   COLS,
   FRUIT_POINTS,
   FRUITS_PER_LEVEL,
-  GRID,
   H,
-  HEAD,
   MAX_DT,
   MAX_SCORE,
   MAX_TURN_QUEUE,
@@ -27,7 +23,14 @@ import {
   type Cell,
   type Dir,
 } from "./entities";
-import { drawFruit, FRUIT_RECTS, loadFruits } from "./sprites";
+import { DEFAULT_SKIN, SKINS, type Skin, type SkinName } from "./skins";
+import {
+  drawScanlines,
+  drawSegment,
+  drawSkinFruit,
+  FRUIT_RECTS,
+  loadFruits,
+} from "./sprites";
 
 export interface SnakeStats {
   score: number;
@@ -46,6 +49,7 @@ export interface SnakeEngine {
   resume(): void;
   restart(): void;
   destroy(): void;
+  setSkin(name: SkinName): void; // redibuja al momento, también en pausa o game over
 }
 
 type Mode = "ready" | "playing" | "ended";
@@ -95,6 +99,7 @@ export function createSnakeEngine(
   let level = 1;
   let tickAccum = 0; // ms
   let sheet: HTMLImageElement | null = null;
+  let skin: Skin = SKINS[DEFAULT_SKIN];
 
   let paused = false;
   let destroyed = false;
@@ -244,20 +249,21 @@ export function createSnakeEngine(
   // ── Dibujo ──────────────────────────────────────────────────────────────────
   function draw() {
     const c = ctx!;
-    c.fillStyle = BG;
+    c.fillStyle = skin.bg;
     c.fillRect(0, 0, W, H);
     if (!sheet) return;
 
-    c.fillStyle = GRID;
+    c.fillStyle = skin.grid;
     for (let x = 1; x < COLS; x++) c.fillRect(x * CELL, 0, 1, H);
     for (let y = 1; y < ROWS; y++) c.fillRect(0, y * CELL, W, 1);
 
-    if (fruit) drawFruit(c, sheet, fruit.sprite, fruit.cell.x, fruit.cell.y);
+    if (fruit) drawSkinFruit(c, skin, sheet, fruit.sprite, fruit.cell.x, fruit.cell.y);
 
     for (let i = snake.length - 1; i >= 0; i--) {
-      c.fillStyle = i === 0 ? HEAD : BODY;
-      c.fillRect(snake[i].x * CELL + 1, snake[i].y * CELL + 1, CELL - 2, CELL - 2);
+      drawSegment(c, skin, i === 0, snake[i].x, snake[i].y);
     }
+
+    drawScanlines(c, skin);
   }
 
   // ── Loop ────────────────────────────────────────────────────────────────────
@@ -311,6 +317,11 @@ export function createSnakeEngine(
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
       document.removeEventListener("visibilitychange", onVisibilityChange);
+    },
+    setSkin(name) {
+      skin = SKINS[name];
+      // En pausa o game over el loop no pinta: se redibuja aquí
+      if (!destroyed) draw();
     },
   };
 }

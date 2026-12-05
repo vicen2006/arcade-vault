@@ -1,23 +1,41 @@
 "use client";
 
-import { useEffect, useImperativeHandle, useRef, useState, type MouseEvent } from "react";
+import {
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type MouseEvent,
+} from "react";
 import type { GameCallbacks, GameCanvasProps } from "@/lib/games/types";
 import { SOUND_KEY } from "@/lib/games/arkanoid/audio";
 import { H, W } from "@/lib/games/arkanoid/constants";
 import { createArkanoidEngine, type ArkanoidEngine } from "@/lib/games/arkanoid/engine";
+import { DEFAULT_SKIN, isSkinName, SKIN_KEY, type SkinName } from "@/lib/games/arkanoid/skins";
 
-function readMuted(): boolean {
+const SKIN_LABELS: Record<SkinName, string> = {
+  clasico: "Clásico",
+  retro: "Retro",
+  neon: "Neón",
+};
+
+function readPrefs(): { skin: SkinName; muted: boolean } {
+  let skin: SkinName = DEFAULT_SKIN;
+  let muted = false;
   try {
-    return localStorage.getItem(SOUND_KEY) === "off";
+    const savedSkin = localStorage.getItem(SKIN_KEY);
+    if (isSkinName(savedSkin)) skin = savedSkin;
+    muted = localStorage.getItem(SOUND_KEY) === "off";
   } catch {
-    // almacenamiento no disponible: sonido activo
-    return false;
+    // almacenamiento no disponible: valores por defecto
   }
+  return { skin, muted };
 }
 
-function writeMuted(muted: boolean) {
+function writePref(key: string, value: string) {
   try {
-    localStorage.setItem(SOUND_KEY, muted ? "off" : "on");
+    localStorage.setItem(key, value);
   } catch {
     // almacenamiento no disponible
   }
@@ -27,6 +45,7 @@ export function ArkanoidCanvas({ ref, onStats, onGameOver, onPauseChange }: Game
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const engineRef = useRef<ArkanoidEngine | null>(null);
   const callbacksRef = useRef<GameCallbacks>({ onStats, onGameOver, onPauseChange });
+  const [skin, setSkin] = useState<SkinName>(DEFAULT_SKIN);
   const [muted, setMuted] = useState(false);
 
   // El motor se crea una sola vez; siempre llama a los callbacks más recientes
@@ -45,10 +64,12 @@ export function ArkanoidCanvas({ ref, onStats, onGameOver, onPauseChange }: Game
     });
     engineRef.current = engine;
 
-    // La preferencia se lee tras montar para no romper la hidratación
-    const savedMuted = readMuted();
-    engine.setMuted(savedMuted);
-    setMuted(savedMuted);
+    // Las preferencias se leen tras montar para no romper la hidratación
+    const prefs = readPrefs();
+    engine.setSkin(prefs.skin);
+    engine.setMuted(prefs.muted);
+    setSkin(prefs.skin);
+    setMuted(prefs.muted);
 
     engine.start();
 
@@ -64,12 +85,21 @@ export function ArkanoidCanvas({ ref, onStats, onGameOver, onPauseChange }: Game
     restart: () => engineRef.current?.restart(),
   }));
 
-  // blur() evita que el botón enfocado capture Espacio y Enter durante la partida
+  // blur() evita que el control enfocado capture las flechas, Espacio y Enter durante la partida
+  const handleSkinChange = (e: ChangeEvent<HTMLSelectElement>) => {
+    const next = e.target.value;
+    if (!isSkinName(next)) return;
+    setSkin(next);
+    engineRef.current?.setSkin(next);
+    writePref(SKIN_KEY, next);
+    e.target.blur();
+  };
+
   const handleMuteToggle = (e: MouseEvent<HTMLButtonElement>) => {
     const next = !muted;
     setMuted(next);
     engineRef.current?.setMuted(next);
-    writeMuted(next);
+    writePref(SOUND_KEY, next ? "off" : "on");
     e.currentTarget.blur();
   };
 
@@ -83,6 +113,19 @@ export function ArkanoidCanvas({ ref, onStats, onGameOver, onPauseChange }: Game
           height={H}
           aria-label="Juego ARKANOID"
         />
+        {/* Selector en la franja libre sobre los bloques, a la izquierda del botón de silencio */}
+        <select
+          value={skin}
+          onChange={handleSkinChange}
+          aria-label="Skin"
+          className="absolute top-[2cqw] left-[2cqw] z-[3] w-[28cqw] cursor-pointer rounded-[2px] border border-[rgba(0,245,255,0.45)] bg-[rgba(5,5,16,0.85)] px-[0.8cqw] py-[1.2cqw] font-[family-name:var(--pixel)] text-[length:max(7px,2.4cqw)] text-[var(--ink)] text-ellipsis focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--yellow)]"
+        >
+          {Object.entries(SKIN_LABELS).map(([name, label]) => (
+            <option key={name} value={name}>
+              {label}
+            </option>
+          ))}
+        </select>
         <button
           type="button"
           className="arkanoid-mute"

@@ -1,5 +1,4 @@
 import {
-  BG,
   BLOCK_H,
   BLOCK_W,
   EXPLOSION_MS,
@@ -25,6 +24,8 @@ import {
   type Paddle,
 } from "./entities";
 import { drawSprite, EXPLOSION_FRAMES, loadSpritesheet, SPRITES } from "./sprites";
+import { drawBackground, drawBall, drawBlock, drawPaddle, drawScanlines } from "./draw";
+import { DEFAULT_SKIN, SKINS, type Skin, type SkinName } from "./skins";
 
 export interface ArkanoidStats {
   score: number;
@@ -45,6 +46,7 @@ export interface ArkanoidEngine {
   restart(): void;
   destroy(): void;
   setMuted(muted: boolean): void;
+  setSkin(name: SkinName): void; // redibuja también en pausa o tras el game over
 }
 
 type Mode = "ready" | "playing" | "levelcomplete" | "ended";
@@ -78,6 +80,7 @@ export function createArkanoidEngine(
   let paddle: Paddle = createPaddle(1);
   let ball: Ball = createBall(1);
   let sheet: HTMLCanvasElement | null = null;
+  let skin: Skin = SKINS[DEFAULT_SKIN];
   const audio = createAudio();
   const keys: Record<string, boolean> = {};
 
@@ -278,29 +281,38 @@ export function createArkanoidEngine(
   // ── Dibujo ──────────────────────────────────────────────────────────────────
   function draw() {
     const c = ctx!;
-    c.fillStyle = BG;
-    c.fillRect(0, 0, W, H);
+    drawBackground(c, skin);
+    // Sin spritesheet aún solo se pinta el fondo, como antes de tener skins
     if (!sheet) return;
 
-    for (const block of blocks) {
-      if (block.exploding) {
-        const frames = EXPLOSION_FRAMES[block.color];
-        const i = Math.min(
-          frames.length - 1,
-          Math.floor((block.explodeAge * 1000) / (EXPLOSION_MS / frames.length)),
-        );
-        drawSprite(c, sheet, frames[i], block.x, block.y, BLOCK_W, BLOCK_H);
-      } else {
-        drawSprite(c, sheet, SPRITES.blocks[block.color], block.x, block.y, BLOCK_W, BLOCK_H);
+    if (skin.style === "sprite") {
+      for (const block of blocks) {
+        if (block.exploding) {
+          const frames = EXPLOSION_FRAMES[block.color];
+          const i = Math.min(
+            frames.length - 1,
+            Math.floor((block.explodeAge * 1000) / (EXPLOSION_MS / frames.length)),
+          );
+          drawSprite(c, sheet, frames[i], block.x, block.y, BLOCK_W, BLOCK_H);
+        } else {
+          drawSprite(c, sheet, SPRITES.blocks[block.color], block.x, block.y, BLOCK_W, BLOCK_H);
+        }
       }
+      drawSprite(c, sheet, SPRITES.paddle, paddle.x, paddle.y, paddle.w, paddle.h);
+      drawSprite(c, sheet, SPRITES.ball, ball.x - ball.r, ball.y - ball.r, ball.r * 2, ball.r * 2);
+    } else {
+      for (const block of blocks) {
+        const progress = block.exploding ? Math.min(1, (block.explodeAge * 1000) / EXPLOSION_MS) : 0;
+        drawBlock(c, skin, block, progress);
+      }
+      drawPaddle(c, skin, paddle);
+      drawBall(c, skin, ball);
     }
-    drawSprite(c, sheet, SPRITES.paddle, paddle.x, paddle.y, paddle.w, paddle.h);
-    drawSprite(c, sheet, SPRITES.ball, ball.x - ball.r, ball.y - ball.r, ball.r * 2, ball.r * 2);
 
     if (mode === "levelcomplete") {
-      c.fillStyle = "rgba(0, 0, 0, 0.7)";
+      c.fillStyle = skin.overlay;
       c.fillRect(0, 0, W, H);
-      c.fillStyle = "#fff";
+      c.fillStyle = skin.text;
       c.textAlign = "center";
       c.textBaseline = "middle";
       c.font = "32px monospace";
@@ -308,6 +320,7 @@ export function createArkanoidEngine(
       c.font = "16px monospace";
       c.fillText("Espacio, Enter o clic para continuar", W / 2, H / 2 + 24);
     }
+    drawScanlines(c, skin);
   }
 
   // ── Loop ────────────────────────────────────────────────────────────────────
@@ -367,6 +380,11 @@ export function createArkanoidEngine(
     },
     setMuted(value: boolean) {
       audio.setMuted(value);
+    },
+    setSkin(name: SkinName) {
+      skin = SKINS[name] ?? SKINS[DEFAULT_SKIN];
+      // El loop no pinta en pausa: se redibuja aquí para ver la skin al momento
+      if (!destroyed) draw();
     },
   };
 }

@@ -7,8 +7,8 @@ Este archivo lo mantiene `@skin-designer`: actualiza la fila del juego cada vez 
 | ID         | Carpeta motor          | clasico | retro | neon | Extras        | Estado     | Fecha |
 | ---------- | ---------------------- | ------- | ----- | ---- | ------------- | ---------- | ----- |
 | `tetris`   | `lib/games/tetris/`    | ❌      | ⚠️    | ✅   | pastel, pixel | incompleto | —     |
-| `arkanoid` | `lib/games/arkanoid/`  | ❌      | ❌    | ❌   | —             | sin skins  | —     |
-| `snake`    | `lib/games/snake/`     | ❌      | ❌    | ❌   | —             | sin skins  | —     |
+| `arkanoid` | `lib/games/arkanoid/`  | ✅      | ✅    | ✅   | —             | completo   | 2026-12-05 |
+| `snake`    | `lib/games/snake/`     | ✅      | ✅    | ✅   | —             | completo   | 2026-12-05 |
 | `rocas`    | `lib/games/asteroids/` | ✅      | ✅    | ✅   | —             | completo   | 2026-12-05 |
 
 Leyenda: ✅ cumple · ⚠️ existe pero no cumple la norma · ❌ falta.
