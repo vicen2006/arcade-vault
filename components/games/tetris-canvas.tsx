@@ -83,6 +83,9 @@ export function TetrisCanvas({ ref, onStats, onGameOver, onPauseChange }: GameCa
     pause: () => engineRef.current?.pause(),
     resume: () => engineRef.current?.resume(),
     restart: () => engineRef.current?.restart(),
+    // Pendiente: entrada táctil del motor (SPEC 10)
+    press: () => {},
+    release: () => {},
   }));
 
   // blur() evita que el control enfocado capture Espacio y Enter durante la partida

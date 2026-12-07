@@ -104,6 +104,9 @@ export function AsteroidsCanvas({
     pause: () => engineRef.current?.pause(),
     resume: () => engineRef.current?.resume(),
     restart: () => engineRef.current?.restart(),
+    // Pendiente: entrada táctil del motor (SPEC 10)
+    press: () => {},
+    release: () => {},
   }));
 
   // blur() evita que el select enfocado capture las flechas y Espacio durante la partida
