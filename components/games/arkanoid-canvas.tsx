@@ -83,9 +83,8 @@ export function ArkanoidCanvas({ ref, onStats, onGameOver, onPauseChange }: Game
     pause: () => engineRef.current?.pause(),
     resume: () => engineRef.current?.resume(),
     restart: () => engineRef.current?.restart(),
-    // Pendiente: entrada táctil del motor (SPEC 10)
-    press: () => {},
-    release: () => {},
+    press: (input) => engineRef.current?.press(input),
+    release: (input) => engineRef.current?.release(input),
   }));
 
   // blur() evita que el control enfocado capture las flechas, Espacio y Enter durante la partida
