@@ -14,9 +14,12 @@ import {
   ROWS,
   T_TYPE,
   TSPIN_FLASH_MS,
+  TOUCH_REPEAT_DELAY,
+  TOUCH_REPEAT_MS,
   TSPIN_SCORES,
   W,
 } from "./constants";
+import type { GameInput } from "../types";
 import { createAudio } from "./audio";
 import { createEffects, type ClearedRow } from "./effects";
 import { createPiece, drawBlock, drawPiece, rotateCW, type Piece } from "./entities";
@@ -44,6 +47,8 @@ export interface TetrisEngine {
   destroy(): void;
   setSkin(name: SkinName): void; // redibuja aunque esté en pausa o game over
   setMuted(muted: boolean): void;
+  press(input: GameInput): void; // gamepad táctil
+  release(input: GameInput): void;
 }
 
 const TSPIN_NAMES = ["T-SPIN", "T-SPIN SINGLE", "T-SPIN DOUBLE", "T-SPIN TRIPLE"];
@@ -56,6 +61,9 @@ const LABEL_COLOR = "#8b8ba7";
 
 // Teclas con las que el navegador haría scroll o activaría un botón enfocado
 const GAME_KEYS = ["ArrowLeft", "ArrowRight", "ArrowDown", "ArrowUp", "Space"];
+
+// Entradas táctiles que repiten mientras se mantienen
+const REPEAT_INPUTS: GameInput[] = ["left", "right", "down"];
 
 // Teclas que el usuario escribe en un campo de formulario no son del juego
 const isEditable = (target: EventTarget | null) =>
@@ -144,6 +152,7 @@ export function createTetrisEngine(
 
   function endGame() {
     state = "gameover";
+    stopRepeat();
     if (gameOverSent) return;
     gameOverSent = true;
     callbacks.onGameOver(score);
@@ -305,8 +314,78 @@ export function createTetrisEngine(
     }
   }
 
+  function moveBy(dx: number) {
+    if (!collide(current.shape, current.x + dx, current.y)) {
+      current.x += dx;
+      lastRotate = false;
+    }
+  }
+
+  // ── Gamepad táctil ──────────────────────────────────────────────────────────
+  // En teclado la repetición la da el SO; en táctil la genera el motor
+  let repeatInput: GameInput | null = null;
+  let repeatDelay: ReturnType<typeof setTimeout> | undefined;
+  let repeatTimer: ReturnType<typeof setInterval> | undefined;
+
+  function stopRepeat() {
+    clearTimeout(repeatDelay);
+    clearInterval(repeatTimer);
+    repeatDelay = undefined;
+    repeatTimer = undefined;
+    repeatInput = null;
+  }
+
+  function touchAction(input: GameInput) {
+    switch (input) {
+      case "left":
+        moveBy(-1);
+        break;
+      case "right":
+        moveBy(1);
+        break;
+      case "down":
+        softDrop();
+        break;
+      case "up":
+      case "a":
+        tryRotate();
+        break;
+      case "b":
+        hardDrop();
+        break;
+      case "c":
+        holdPiece();
+        break;
+    }
+  }
+
+  const canAct = () => !destroyed && !paused && state !== "gameover";
+
+  function press(input: GameInput) {
+    if (!canAct()) return;
+    touchAction(input);
+    if (!REPEAT_INPUTS.includes(input) || !canAct()) return;
+    // Solo repite la última entrada mantenida
+    stopRepeat();
+    repeatInput = input;
+    repeatDelay = setTimeout(() => {
+      repeatTimer = setInterval(() => {
+        if (!canAct()) {
+          stopRepeat();
+          return;
+        }
+        touchAction(input);
+      }, TOUCH_REPEAT_MS);
+    }, TOUCH_REPEAT_DELAY);
+  }
+
+  function release(input: GameInput) {
+    if (input === repeatInput) stopRepeat();
+  }
+
   function setPaused(value: boolean, notify: boolean) {
     if (destroyed || paused === value) return;
+    if (value) stopRepeat();
     paused = value;
     // Al reanudar no debe haber salto de dt
     lastTime = null;
@@ -330,16 +409,10 @@ export function createTetrisEngine(
     if (GAME_KEYS.includes(e.code)) e.preventDefault();
     switch (e.code) {
       case "ArrowLeft":
-        if (!collide(current.shape, current.x - 1, current.y)) {
-          current.x--;
-          lastRotate = false;
-        }
+        moveBy(-1);
         break;
       case "ArrowRight":
-        if (!collide(current.shape, current.x + 1, current.y)) {
-          current.x++;
-          lastRotate = false;
-        }
+        moveBy(1);
         break;
       case "ArrowDown":
         softDrop();
@@ -522,6 +595,7 @@ export function createTetrisEngine(
     },
     restart() {
       if (destroyed) return;
+      stopRepeat();
       paused = false;
       lastTime = null;
       resetGame();
@@ -530,6 +604,7 @@ export function createTetrisEngine(
     },
     destroy() {
       destroyed = true;
+      stopRepeat();
       cancelAnimationFrame(frameId);
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
@@ -543,5 +618,7 @@ export function createTetrisEngine(
     setMuted(value: boolean) {
       audio.setMuted(value);
     },
+    press,
+    release,
   };
 }

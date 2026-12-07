@@ -45,3 +45,7 @@ export const CLEAR_FLASH_MS = 150;
 export const FLOAT_MS = 900;
 export const PULSE_MS = 300;
 export const PARTICLES_PER_CELL = 2;
+
+// Repetición del gamepad táctil al mantener ← → ↓ (ms)
+export const TOUCH_REPEAT_DELAY = 170;
+export const TOUCH_REPEAT_MS = 50;
