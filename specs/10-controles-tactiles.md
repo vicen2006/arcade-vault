@@ -26,7 +26,7 @@ Hoy los cuatro motores (`rocas`, `tetris`, `arkanoid`, `snake`) solo escuchan `k
   - `snake`: cruceta (4 direcciones); sin botones.
   - `tetris`: `←` `→` mover, `↓` bajada suave, `↑` girar; botones GIRAR (`a`), SOLTAR (`b`, caída dura), GUARDAR (`c`, hold).
   - `arkanoid`: `←` `→` mover paleta (cruceta sin `↑`/`↓`); botón LANZAR (`a`, equivale a Espacio/Enter: lanza la bola y continúa en `levelcomplete`).
-  - `rocas`: `←` `→` girar, `↑` propulsar (sin `↓`); botones DISPARO (`a`, Espacio) e HIPER (`b`, tecla `B`).
+  - `rocas`: `←` `→` girar, `↑` propulsar (sin `↓`); botones DISPARO (`a`, Espacio) y NOVA (`b`, tecla `B`: detona la Bomba Nova guardada).
 - Mantener pulsado: en Asteroids y Arkanoid la acción dura mientras el botón está pulsado (igual que `keys[...]`). En Tetris, `←` `→` `↓` repiten mientras se mantienen (retardo `TOUCH_REPEAT_DELAY = 170` ms, intervalo `TOUCH_REPEAT_MS = 50` ms) implementado en el motor. En Snake cada pulsación encola un giro (sin repetición).
 - `press`/`release` no hacen nada con el motor en pausa, en fin de partida o destruido. El botón PAUSA de React sigue siendo la pausa en táctil (no hay botón P en el gamepad).
 - Bloqueo de gestos del navegador: `touch-action: none`, `user-select: none`, `-webkit-user-select: none`, `-webkit-touch-callout: none` en gamepad y canvas; `contextmenu` cancelado en el gamepad. Sin zoom por doble toque, sin selección de texto ni menú por pulsación larga, sin scroll al arrastrar sobre los controles.
@@ -83,7 +83,7 @@ tetris:   { ..., touch: { dpad: ["up", "down", "left", "right"], buttons: [
             { input: "a", label: "GIRAR" }, { input: "b", label: "SOLTAR" }, { input: "c", label: "GUARDAR" } ] } },
 arkanoid: { ..., touch: { dpad: ["left", "right"], buttons: [{ input: "a", label: "LANZAR" }] } },
 rocas:    { ..., touch: { dpad: ["up", "left", "right"], buttons: [
-            { input: "a", label: "DISPARO" }, { input: "b", label: "HIPER" } ] } },
+            { input: "a", label: "DISPARO" }, { input: "b", label: "NOVA" } ] } },
 ```
 
 Mapeo en cada motor (`press`/`release` reutilizan el código del teclado; p. ej. extraer `handleAction(code)` desde `onKeyDown`):
@@ -93,7 +93,7 @@ Mapeo en cada motor (`press`/`release` reutilizan el código del teclado; p. ej.
 | `snake` | girar arriba | girar abajo | girar izq./der. | — | — | — |
 | `tetris` | rotar | bajada suave (repite) | mover (repite) | rotar | caída dura | hold |
 | `arkanoid` | — | — | mover paleta (mantener) | lanzar / continuar | — | — |
-| `rocas` | propulsar (mantener) | — | girar (mantener) | disparar | hiperespacio | — |
+| `rocas` | propulsar (mantener) | — | girar (mantener) | disparar | Bomba Nova | — |
 
 Props del componente:
 
@@ -149,7 +149,7 @@ Cada paso deja la app arrancable con `npm run dev`.
 - [ ] Snake: con la cruceta se arranca, se gira y se completa una partida hasta FIN DEL JUEGO; la dirección opuesta se ignora.
 - [ ] Tetris: `←` `→` mueven y repiten al mantener; `↓` baja y repite; GIRAR y `↑` rotan; SOLTAR hace caída dura; GUARDAR hace hold.
 - [ ] Arkanoid: mantener `←`/`→` mueve la paleta de forma continua y se para al soltar; LANZAR lanza la bola y continúa tras completar nivel.
-- [ ] Asteroids: mantener `↑` propulsa y `←`/`→` giran mientras se mantienen; DISPARO dispara; HIPER hace hiperespacio; girar y disparar a la vez funciona (multitáctil).
+- [ ] Asteroids: mantener `↑` propulsa y `←`/`→` giran mientras se mantienen; DISPARO dispara; NOVA detona la Bomba Nova si hay una guardada; girar y disparar a la vez funciona (multitáctil).
 - [ ] Ninguna acción queda "pegada": soltar el dedo fuera del botón o un `pointercancel` libera la entrada.
 - [ ] En pausa o con el modal FIN DEL JUEGO abierto, pulsar el gamepad no mueve el juego.
 - [ ] Mantener pulsado o hacer doble toque sobre el gamepad o el canvas no hace zoom, no selecciona texto, no abre menú contextual y no hace scroll.

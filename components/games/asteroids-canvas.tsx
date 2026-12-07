@@ -8,6 +8,7 @@ import {
   type ChangeEvent,
   type Ref,
 } from "react";
+import type { GameHandle } from "@/lib/games/types";
 import { H, W } from "@/lib/games/asteroids/constants";
 import {
   createAsteroidsEngine,
@@ -21,12 +22,8 @@ import {
   type SkinName,
 } from "@/lib/games/asteroids/skins";
 
-// Controles que el padre puede usar sobre el motor
-export interface AsteroidsHandle {
-  pause(): void;
-  resume(): void;
-  restart(): void;
-}
+// Controles que el padre puede usar sobre el motor (mismo contrato que el registro)
+export type AsteroidsHandle = GameHandle;
 
 interface AsteroidsCanvasProps extends AsteroidsCallbacks {
   ref?: Ref<AsteroidsHandle>;
@@ -104,9 +101,8 @@ export function AsteroidsCanvas({
     pause: () => engineRef.current?.pause(),
     resume: () => engineRef.current?.resume(),
     restart: () => engineRef.current?.restart(),
-    // Pendiente: entrada táctil del motor (SPEC 10)
-    press: () => {},
-    release: () => {},
+    press: (input) => engineRef.current?.press(input),
+    release: (input) => engineRef.current?.release(input),
   }));
 
   // blur() evita que el select enfocado capture las flechas y Espacio durante la partida

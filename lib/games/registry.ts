@@ -23,7 +23,7 @@ export const GAME_REGISTRY: Record<
       dpad: ["up", "left", "right"],
       buttons: [
         { input: "a", label: "DISPARO" },
-        { input: "b", label: "HIPER" },
+        { input: "b", label: "NOVA" },
       ],
     },
   },
