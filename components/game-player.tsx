@@ -7,6 +7,7 @@ import { GAME_REGISTRY } from "@/lib/games/registry";
 import type { GameHandle, GameStats } from "@/lib/games/types";
 import { MAX_INITIALS, saveScore } from "@/lib/scores";
 import { useSession } from "@/lib/session";
+import { TouchGamepad } from "@/components/touch-gamepad";
 
 const MOCK_LIVES = 3;
 
@@ -36,6 +37,18 @@ export function GamePlayer({ game }: { game: Game }) {
     if (hasEngine || over || paused) return;
     const t = setInterval(() => setMockScore((s) => s + Math.floor(10 + Math.random() * 90)), 220);
     return () => clearInterval(t);
+  }, [hasEngine, over, paused]);
+
+  // Al girar el móvil el layout se recoloca: se pausa como con el botón PAUSA
+  useEffect(() => {
+    if (!hasEngine || over || paused) return;
+    const media = window.matchMedia("(orientation: portrait)");
+    const onChange = () => {
+      engineRef.current?.pause();
+      setPaused(true);
+    };
+    media.addEventListener("change", onChange);
+    return () => media.removeEventListener("change", onChange);
   }, [hasEngine, over, paused]);
 
   const togglePause = () => {
@@ -155,7 +168,6 @@ export function GamePlayer({ game }: { game: Game }) {
                 onGameOver={handleGameOver}
                 onPauseChange={handlePauseChange}
               />
-              <div className="keyboard-notice">REQUIERE TECLADO</div>
             </>
           ) : (
             <div className="game-arena">
@@ -193,6 +205,14 @@ export function GamePlayer({ game }: { game: Game }) {
           <span>CARGA · 1MB</span>
         </div>
       </div>
+
+      {hasEngine && (
+        <TouchGamepad
+          layout={entry.touch}
+          onPress={(input) => engineRef.current?.press(input)}
+          onRelease={(input) => engineRef.current?.release(input)}
+        />
+      )}
 
       {over && (
         <div className="modal-bd">

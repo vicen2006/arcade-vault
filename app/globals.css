@@ -841,21 +841,97 @@
     object-fit: contain;
     image-rendering: pixelated;
   }
-  .keyboard-notice {
+  /* touch gamepad: panel de mandos del mueble arcade, solo en pantallas táctiles */
+  .touch-gamepad {
     display: none;
-    position: absolute; left: 0; right: 0; bottom: 8px;
-    z-index: 4;
-    text-align: center;
-    font-family: var(--pixel);
-    font-size: 10px;
-    letter-spacing: 0.16em;
-    color: var(--yellow);
-    text-shadow: 0 0 8px var(--yellow);
-    pointer-events: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-top: 22px;
+    padding: 18px 22px;
+    border-radius: 18px 18px 28px 28px;
+    background: linear-gradient(180deg, #1b1b22, #101016);
+    box-shadow: 0 0 0 1px #2a2a35, inset 0 1px 0 rgba(255,255,255,0.05);
+  }
+  .touch-gamepad.solo { justify-content: center; }
+  /* sin zoom por doble toque, scroll, selección ni menú al mantener pulsado */
+  .touch-gamepad,
+  .crt-screen canvas {
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
   }
   @media (pointer: coarse) {
-    .keyboard-notice { display: block; }
-    .tetris-controls { bottom: 34px; }
+    .touch-gamepad { display: flex; }
+  }
+
+  .tg-dpad {
+    --arm: 52px;
+    display: grid;
+    grid-template-columns: repeat(3, var(--arm));
+    /* filas auto: sin ↑ ni ↓ (Arkanoid) la cruz se queda en una sola fila */
+    grid-template-rows: repeat(3, auto);
+    grid-template-areas: ". up ." "left hub right" ". down .";
+    flex-shrink: 0;
+  }
+  .tg-hub, .tg-arrow { height: var(--arm); }
+  .tg-hub {
+    grid-area: hub;
+    background: #07070b;
+    box-shadow: inset 0 0 0 1px rgba(0,245,255,0.18);
+  }
+  .tg-arrow {
+    display: flex; align-items: center; justify-content: center;
+    padding: 0;
+    background: #07070b;
+    border: 1px solid rgba(0,245,255,0.35);
+    color: var(--cyan);
+    cursor: pointer;
+  }
+  .tg-arrow svg { width: 18px; height: 18px; fill: currentColor; filter: drop-shadow(0 0 3px rgba(0,245,255,0.7)); }
+  .tg-up { grid-area: up; border-radius: 6px 6px 0 0; border-bottom: 0; }
+  .tg-down { grid-area: down; border-radius: 0 0 6px 6px; border-top: 0; }
+  .tg-left { grid-area: left; border-radius: 6px 0 0 6px; border-right: 0; }
+  .tg-right { grid-area: right; border-radius: 0 6px 6px 0; border-left: 0; }
+  .tg-arrow[data-pressed] {
+    background: rgba(0,245,255,0.16);
+    box-shadow: inset 0 0 12px rgba(0,245,255,0.55);
+  }
+
+  .tg-actions {
+    display: grid;
+    grid-template-columns: repeat(2, 64px);
+    gap: 10px 14px;
+    justify-items: center;
+  }
+  .tg-actions:has(> :only-child) { grid-template-columns: 64px; }
+  /* el tercer botón baja desplazado, como en un panel arcade */
+  .tg-action:nth-child(3) { grid-column: 1 / -1; }
+  .tg-action { --c: var(--magenta); --glow: rgba(255,0,110,0.6); display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .tg-action.tg-b { --c: var(--yellow); --glow: rgba(245,255,0,0.55); }
+  .tg-action.tg-c { --c: var(--green); --glow: rgba(0,255,136,0.55); }
+  .tg-dome {
+    width: 60px; height: 60px;
+    padding: 0;
+    border-radius: 50%;
+    border: 2px solid var(--c);
+    background: radial-gradient(circle at 38% 32%, rgba(255,255,255,0.28), transparent 42%), #07070b;
+    box-shadow: 0 4px 0 #050507, 0 0 12px var(--glow), inset 0 0 10px var(--glow);
+    cursor: pointer;
+    transition: transform 60ms ease, box-shadow 60ms ease;
+  }
+  .tg-dome[data-pressed] {
+    transform: translateY(3px);
+    background: radial-gradient(circle at 38% 32%, rgba(255,255,255,0.28), transparent 42%), var(--c);
+    box-shadow: 0 1px 0 #050507, 0 0 22px var(--glow);
+  }
+  .tg-label {
+    font-family: var(--pixel);
+    font-size: 7px;
+    letter-spacing: 0.06em;
+    color: var(--c);
   }
 
   /* game over modal */
