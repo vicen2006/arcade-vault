@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import { ArkanoidCanvas } from "@/components/games/arkanoid-canvas";
 import { AsteroidsCanvas } from "@/components/games/asteroids-canvas";
+import { RanariaCanvas } from "@/components/games/ranaria-canvas";
 import { SnakeCanvas } from "@/components/games/snake-canvas";
 import { TetrisCanvas } from "@/components/games/tetris-canvas";
 import type { GameCanvasProps, GameStats, TouchLayout } from "@/lib/games/types";
@@ -57,5 +58,11 @@ export const GAME_REGISTRY: Record<
       dpad: ["up", "down", "left", "right"],
       buttons: [],
     },
+  },
+  ranaria: {
+    Canvas: RanariaCanvas,
+    initialStats: { score: 0, lives: 3, level: 1 },
+    label: "RANARIA",
+    touch: { dpad: ["up", "down", "left", "right"], buttons: [] },
   },
 };
