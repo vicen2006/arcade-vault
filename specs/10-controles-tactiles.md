@@ -1,6 +1,6 @@
 # SPEC 10 — Controles táctiles para los juegos
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depends on:** SPEC 05, SPEC 07, SPEC 08, SPEC 09
 > **Date:** 2026-12-07
 > **Objective:** Añadir un gamepad virtual bajo el CRT, visible solo en pantallas táctiles, que maneje los cuatro juegos del `GAME_REGISTRY` mediante una API `press`/`release` en cada motor, para poder jugarlos completos en un móvil en vertical.
@@ -140,24 +140,24 @@ Cada paso deja la app arrancable con `npm run dev`.
 
 ## Acceptance criteria
 
-- [ ] `npm run build`, `npm run lint` y `npx tsc --noEmit` terminan sin errores.
-- [ ] `GameHandle` tiene `press` y `release`; las cuatro entradas del `GAME_REGISTRY` tienen `touch`.
-- [ ] Con emulación táctil (`pointer: coarse`, 375x667) el gamepad aparece bajo el CRT en `rocas`, `tetris`, `arkanoid` y `snake`; en escritorio (ratón) no aparece ni deja hueco.
-- [ ] El texto "REQUIERE TECLADO" ya no existe en la app.
-- [ ] `/juegos/gloton/jugar` (mock) no muestra gamepad.
-- [ ] Cada juego muestra solo las flechas y botones de su `touch` con las etiquetas de la tabla.
-- [ ] Snake: con la cruceta se arranca, se gira y se completa una partida hasta FIN DEL JUEGO; la dirección opuesta se ignora.
-- [ ] Tetris: `←` `→` mueven y repiten al mantener; `↓` baja y repite; GIRAR y `↑` rotan; SOLTAR hace caída dura; GUARDAR hace hold.
-- [ ] Arkanoid: mantener `←`/`→` mueve la paleta de forma continua y se para al soltar; LANZAR lanza la bola y continúa tras completar nivel.
-- [ ] Asteroids: mantener `↑` propulsa y `←`/`→` giran mientras se mantienen; DISPARO dispara; NOVA detona la Bomba Nova si hay una guardada; girar y disparar a la vez funciona (multitáctil).
-- [ ] Ninguna acción queda "pegada": soltar el dedo fuera del botón o un `pointercancel` libera la entrada.
-- [ ] En pausa o con el modal FIN DEL JUEGO abierto, pulsar el gamepad no mueve el juego.
-- [ ] Mantener pulsado o hacer doble toque sobre el gamepad o el canvas no hace zoom, no selecciona texto, no abre menú contextual y no hace scroll.
-- [ ] Cambiar la orientación del viewport durante la partida muestra EN PAUSA; REANUDAR continúa.
-- [ ] A 375px en vertical: HUD sin desborde horizontal, selector de skin y botón de silencio tocables, modal FIN DEL JUEGO visible entero con input y GUARDAR PUNTUACIÓN usables; botones del gamepad y del HUD miden ≥ 44x44 px.
-- [ ] Guardar una puntuación desde móvil inserta la fila en `scores` (se borra al terminar la verificación).
-- [ ] En escritorio, los cuatro juegos se juegan con teclado (y ratón en Arkanoid) igual que antes.
-- [ ] Tras SALIR y volver varias veces no hay loops duplicados, timers de repetición huérfanos ni errores en consola.
+- [X] `npm run build`, `npm run lint` y `npx tsc --noEmit` terminan sin errores.
+- [X] `GameHandle` tiene `press` y `release`; las cuatro entradas del `GAME_REGISTRY` tienen `touch`.
+- [X] Con emulación táctil (`pointer: coarse`, 375x667) el gamepad aparece bajo el CRT en `rocas`, `tetris`, `arkanoid` y `snake`; en escritorio (ratón) no aparece ni deja hueco.
+- [X] El texto "REQUIERE TECLADO" ya no existe en la app.
+- [X] `/juegos/gloton/jugar` (mock) no muestra gamepad.
+- [X] Cada juego muestra solo las flechas y botones de su `touch` con las etiquetas de la tabla.
+- [X] Snake: con la cruceta se arranca, se gira y se completa una partida hasta FIN DEL JUEGO; la dirección opuesta se ignora.
+- [X] Tetris: `←` `→` mueven y repiten al mantener; `↓` baja y repite; GIRAR y `↑` rotan; SOLTAR hace caída dura; GUARDAR hace hold.
+- [X] Arkanoid: mantener `←`/`→` mueve la paleta de forma continua y se para al soltar; LANZAR lanza la bola y continúa tras completar nivel.
+- [X] Asteroids: mantener `↑` propulsa y `←`/`→` giran mientras se mantienen; DISPARO dispara; NOVA detona la Bomba Nova si hay una guardada; girar y disparar a la vez funciona (multitáctil).
+- [X] Ninguna acción queda "pegada": soltar el dedo fuera del botón o un `pointercancel` libera la entrada.
+- [X] En pausa o con el modal FIN DEL JUEGO abierto, pulsar el gamepad no mueve el juego.
+- [X] Mantener pulsado o hacer doble toque sobre el gamepad o el canvas no hace zoom, no selecciona texto, no abre menú contextual y no hace scroll.
+- [X] Cambiar la orientación del viewport durante la partida muestra EN PAUSA; REANUDAR continúa.
+- [X] A 375px en vertical: HUD sin desborde horizontal, selector de skin y botón de silencio tocables, modal FIN DEL JUEGO visible entero con input y GUARDAR PUNTUACIÓN usables; botones del gamepad y del HUD miden ≥ 44x44 px.
+- [X] Guardar una puntuación desde móvil inserta la fila en `scores` (se borra al terminar la verificación).
+- [X] En escritorio, los cuatro juegos se juegan con teclado (y ratón en Arkanoid) igual que antes.
+- [X] Tras SALIR y volver varias veces no hay loops duplicados, timers de repetición huérfanos ni errores en consola.
 
 ---
 
