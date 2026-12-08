@@ -1,6 +1,6 @@
 # SPEC 11 — Juego Ranaria en la plataforma
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depends on:** SPEC 05, SPEC 06, SPEC 07, SPEC 09, SPEC 10
 > **Date:** 2026-12-08
 > **Objective:** Crear Ranaria (cruzar carretera y río saltando celda a celda) como motor TS en `lib/games/ranaria/`, montarlo en el reproductor de la entrada `ranaria` mediante `GAME_REGISTRY` y guardar sus puntuaciones en el leaderboard.
@@ -182,39 +182,39 @@ Cada paso deja la app arrancable con `npm run dev`.
 
 ## Acceptance criteria
 
-- [ ] `npm run build`, `npm run lint` y `npx tsc --noEmit` terminan sin errores.
-- [ ] Existen `lib/games/ranaria/constants.ts`, `entities.ts`, `engine.ts` y `components/games/ranaria-canvas.tsx`.
-- [ ] `rocas`, `tetris`, `arkanoid`, `snake` y `ranaria` están en `GAME_REGISTRY` y `GamePlayer` no contiene ramas por id de juego.
-- [ ] `juegos-implementados.md` tiene la fila `ranaria`.
-- [ ] La fila `ranaria` de `games` no cambia (mismos `title`, `short`, `long`, `cat`, `cover`, `color`, `sort_order`).
-- [ ] El tablero es de 16x12 celdas con metas (fila 0), río (1–5), mediana (6), carretera (7–10) e inicio (11) diferenciados visualmente.
-- [ ] La rana empieza en la fila 11, columna 7.
-- [ ] Cada flecha o `W` `A` `S` `D` mueve la rana exactamente 1 celda con una animación de 120 ms.
-- [ ] Los saltos hacia fuera del tablero se ignoran.
-- [ ] Vehículos, troncos y tortugas se mueven en bucle y reaparecen por el borde opuesto.
-- [ ] En cada carril de tortugas, un grupo alterna 3 s visible y 1,5 s sumergido.
-- [ ] La rana muere al tocar un vehículo, al caer al agua, al sumergirse su tortuga, al ser arrastrada fuera del borde, al agotar el tiempo y al saltar a un muro o a una boca ocupada.
-- [ ] Sobre un tronco o tortuga la rana se desplaza con él.
-- [ ] Al morir se resta 1 vida en el HUD de React y la rana vuelve al inicio con el tiempo completo.
-- [ ] Al llegar a una boca libre se ocupa, se dibuja la silueta y suman `(50 + 10 × segundos restantes) × nivel` puntos.
-- [ ] Cada fila nueva alcanzada en el intento suma `10 × nivel`; volver a una fila ya alcanzada no suma.
-- [ ] Al llenar las 5 bocas suman `200 × nivel`, el nivel sube en el HUD, las bocas se vacían y los carriles van un 15 % más rápido (tope × 2,5).
-- [ ] El tiempo por intento es `max(15, 30 − 2 × (nivel − 1))` s y la barra cambia de verde a amarillo y a rojo.
-- [ ] El HUD de React muestra puntuación, vidas y nivel reales; el canvas no dibuja texto de HUD.
-- [ ] La puntuación emitida nunca supera `10000000`.
-- [ ] Con 0 vidas se abre el modal FIN DEL JUEGO con la puntuación real.
-- [ ] JUGAR DE NUEVO reinicia la partida (score 0, 3 vidas, nivel 1) y cierra el modal; FIN abre el modal y detiene el juego.
-- [ ] PAUSA, `P` y ocultar la pestaña congelan entidades y temporizador, sin salto al reanudar.
-- [ ] Con el modal abierto se puede escribir en el input de iniciales y las teclas no mueven la rana.
-- [ ] Las flechas no hacen scroll de la página durante la partida.
-- [ ] Tras SALIR y volver varias veces no hay loops duplicados ni errores en consola.
-- [ ] En emulación táctil la cruceta del gamepad hace saltar la rana una celda por toque.
-- [ ] A 375px, 768px y 1440px el canvas mantiene 4:3 y no hay scroll horizontal.
-- [ ] GUARDAR PUNTUACIÓN inserta una fila con `game_id = 'ranaria'`, iniciales en mayúsculas y la puntuación real; en error se puede reintentar sin perder la puntuación.
-- [ ] La fila aparece en el top 10 de `/juegos/ranaria` y en la pestaña `ranaria` del Salón; `best` y `plays` son correctos.
-- [ ] `rocas`, `tetris`, `arkanoid` y `snake` siguen funcionando igual.
-- [ ] Los juegos sin motor (p. ej. `/juegos/gloton/jugar`) siguen con el reproductor mock.
-- [ ] No quedan filas de prueba en `scores`.
+- [X] `npm run build`, `npm run lint` y `npx tsc --noEmit` terminan sin errores.
+- [X] Existen `lib/games/ranaria/constants.ts`, `entities.ts`, `engine.ts` y `components/games/ranaria-canvas.tsx`.
+- [X] `rocas`, `tetris`, `arkanoid`, `snake` y `ranaria` están en `GAME_REGISTRY` y `GamePlayer` no contiene ramas por id de juego.
+- [X] `juegos-implementados.md` tiene la fila `ranaria`.
+- [X] La fila `ranaria` de `games` no cambia (mismos `title`, `short`, `long`, `cat`, `cover`, `color`, `sort_order`).
+- [X] El tablero es de 16x12 celdas con metas (fila 0), río (1–5), mediana (6), carretera (7–10) e inicio (11) diferenciados visualmente.
+- [X] La rana empieza en la fila 11, columna 7.
+- [X] Cada flecha o `W` `A` `S` `D` mueve la rana exactamente 1 celda con una animación de 120 ms.
+- [X] Los saltos hacia fuera del tablero se ignoran.
+- [X] Vehículos, troncos y tortugas se mueven en bucle y reaparecen por el borde opuesto.
+- [X] En cada carril de tortugas, un grupo alterna 3 s visible y 1,5 s sumergido.
+- [X] La rana muere al tocar un vehículo, al caer al agua, al sumergirse su tortuga, al ser arrastrada fuera del borde, al agotar el tiempo y al saltar a un muro o a una boca ocupada.
+- [X] Sobre un tronco o tortuga la rana se desplaza con él.
+- [X] Al morir se resta 1 vida en el HUD de React y la rana vuelve al inicio con el tiempo completo.
+- [X] Al llegar a una boca libre se ocupa, se dibuja la silueta y suman `(50 + 10 × segundos restantes) × nivel` puntos.
+- [X] Cada fila nueva alcanzada en el intento suma `10 × nivel`; volver a una fila ya alcanzada no suma.
+- [X] Al llenar las 5 bocas suman `200 × nivel`, el nivel sube en el HUD, las bocas se vacían y los carriles van un 15 % más rápido (tope × 2,5).
+- [X] El tiempo por intento es `max(15, 30 − 2 × (nivel − 1))` s y la barra cambia de verde a amarillo y a rojo.
+- [X] El HUD de React muestra puntuación, vidas y nivel reales; el canvas no dibuja texto de HUD.
+- [X] La puntuación emitida nunca supera `10000000`.
+- [X] Con 0 vidas se abre el modal FIN DEL JUEGO con la puntuación real.
+- [X] JUGAR DE NUEVO reinicia la partida (score 0, 3 vidas, nivel 1) y cierra el modal; FIN abre el modal y detiene el juego.
+- [X] PAUSA, `P` y ocultar la pestaña congelan entidades y temporizador, sin salto al reanudar.
+- [X] Con el modal abierto se puede escribir en el input de iniciales y las teclas no mueven la rana.
+- [X] Las flechas no hacen scroll de la página durante la partida.
+- [X] Tras SALIR y volver varias veces no hay loops duplicados ni errores en consola.
+- [X] En emulación táctil la cruceta del gamepad hace saltar la rana una celda por toque.
+- [X] A 375px, 768px y 1440px el canvas mantiene 4:3 y no hay scroll horizontal.
+- [X] GUARDAR PUNTUACIÓN inserta una fila con `game_id = 'ranaria'`, iniciales en mayúsculas y la puntuación real; en error se puede reintentar sin perder la puntuación.
+- [X] La fila aparece en el top 10 de `/juegos/ranaria` y en la pestaña `ranaria` del Salón; `best` y `plays` son correctos.
+- [X] `rocas`, `tetris`, `arkanoid` y `snake` siguen funcionando igual.
+- [X] Los juegos sin motor (p. ej. `/juegos/gloton/jugar`) siguen con el reproductor mock.
+- [X] No quedan filas de prueba en `scores`.
 
 ---
 
