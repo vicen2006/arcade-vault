@@ -13,6 +13,7 @@ import {
   TRIPLE_DURATION,
   W,
 } from "./constants";
+import type { GameInput } from "../types";
 import { DEFAULT_SKIN, SKINS, type Skin, type SkinName } from "./skins";
 import {
   Asteroid,
@@ -44,6 +45,8 @@ export interface AsteroidsEngine {
   restart(): void; // equivale a initGame()
   destroy(): void;
   setSkin(name: SkinName): void; // redibuja aunque esté en pausa o game over
+  press(input: GameInput): void; // gamepad táctil
+  release(input: GameInput): void;
 }
 
 type GameState = "playing" | "dead" | "gameover";
@@ -148,6 +151,30 @@ export function createAsteroidsEngine(
 
   function onBlur() {
     clearKeys();
+  }
+
+  // Gamepad táctil: ↑ ← → se mantienen en keys con nombres propios; a y b son pulsaciones
+  const TOUCH_HELD: Partial<Record<GameInput, string>> = {
+    up: "TouchUp",
+    left: "TouchLeft",
+    right: "TouchRight",
+  };
+  const TOUCH_TAPS: Partial<Record<GameInput, string>> = {
+    a: "Space",
+    b: "KeyB",
+  };
+
+  function press(input: GameInput) {
+    if (destroyed || paused || state === "gameover") return;
+    const held = TOUCH_HELD[input];
+    if (held) keys[held] = true;
+    const tap = TOUCH_TAPS[input];
+    if (tap) justPressed[tap] = true;
+  }
+
+  function release(input: GameInput) {
+    const held = TOUCH_HELD[input];
+    if (held) keys[held] = false;
   }
 
   window.addEventListener("keydown", onKeyDown);
@@ -319,9 +346,9 @@ export function createAsteroidsEngine(
     ship.update(
       dt,
       {
-        left: !!keys["ArrowLeft"],
-        right: !!keys["ArrowRight"],
-        up: !!keys["ArrowUp"],
+        left: !!(keys["ArrowLeft"] || keys["TouchLeft"]),
+        right: !!(keys["ArrowRight"] || keys["TouchRight"]),
+        up: !!(keys["ArrowUp"] || keys["TouchUp"]),
       },
       hyperTimer,
     );
@@ -539,5 +566,7 @@ export function createAsteroidsEngine(
       // El bucle no dibuja en pausa: se redibuja aquí para ver el cambio al momento
       if (!destroyed) draw(ctx);
     },
+    press,
+    release,
   };
 }

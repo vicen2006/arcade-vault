@@ -23,6 +23,7 @@ import {
   type Cell,
   type Dir,
 } from "./entities";
+import type { GameInput } from "../types";
 import { DEFAULT_SKIN, SKINS, type Skin, type SkinName } from "./skins";
 import {
   drawScanlines,
@@ -50,6 +51,8 @@ export interface SnakeEngine {
   restart(): void;
   destroy(): void;
   setSkin(name: SkinName): void; // redibuja al momento, también en pausa o game over
+  press(input: GameInput): void; // gamepad táctil
+  release(input: GameInput): void;
 }
 
 type Mode = "ready" | "playing" | "ended";
@@ -63,6 +66,14 @@ const KEY_DIRS: Record<string, Dir> = {
   KeyS: "down",
   KeyA: "left",
   KeyD: "right",
+};
+
+// Entradas del gamepad táctil que giran la serpiente
+const INPUT_DIRS: Partial<Record<GameInput, Dir>> = {
+  up: "up",
+  down: "down",
+  left: "left",
+  right: "right",
 };
 
 // Teclas con las que el navegador haría scroll de la página
@@ -220,7 +231,11 @@ export function createSnakeEngine(
     if (SCROLL_KEYS.includes(e.code)) e.preventDefault();
     const next = KEY_DIRS[e.code];
     if (!next || e.repeat) return;
+    turnTo(next);
+  }
 
+  // Misma lógica para teclado y gamepad táctil
+  function turnTo(next: Dir) {
     if (mode === "ready") {
       // Arranca con la primera dirección válida; dar la vuelta sobre el cuerpo se ignora
       if (isOpposite(next, dir)) return;
@@ -323,5 +338,12 @@ export function createSnakeEngine(
       // En pausa o game over el loop no pinta: se redibuja aquí
       if (!destroyed) draw();
     },
+    press(input) {
+      if (destroyed || paused || mode === "ended") return;
+      const next = INPUT_DIRS[input];
+      if (next) turnTo(next);
+    },
+    // Cada pulsación encola un giro: soltar no hace nada
+    release() {},
   };
 }

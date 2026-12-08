@@ -70,6 +70,8 @@ export function SnakeCanvas({ ref, onStats, onGameOver, onPauseChange }: GameCan
     pause: () => engineRef.current?.pause(),
     resume: () => engineRef.current?.resume(),
     restart: () => engineRef.current?.restart(),
+    press: (input) => engineRef.current?.press(input),
+    release: (input) => engineRef.current?.release(input),
   }));
 
   // blur() evita que el select enfocado capture las flechas durante la partida

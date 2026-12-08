@@ -10,6 +10,7 @@ import {
   START_LIVES,
   W,
 } from "./constants";
+import type { GameInput } from "../types";
 import { createAudio } from "./audio";
 import {
   bouncePaddle,
@@ -47,6 +48,8 @@ export interface ArkanoidEngine {
   destroy(): void;
   setMuted(muted: boolean): void;
   setSkin(name: SkinName): void; // redibuja también en pausa o tras el game over
+  press(input: GameInput): void; // gamepad táctil
+  release(input: GameInput): void;
 }
 
 type Mode = "ready" | "playing" | "levelcomplete" | "ended";
@@ -157,6 +160,8 @@ export function createArkanoidEngine(
 
   function setPaused(value: boolean, notify: boolean) {
     if (destroyed || paused === value) return;
+    // Un dedo levantado durante la pausa no debe dejar la paleta moviéndose
+    if (value) releaseTouch();
     paused = value;
     // Al reanudar no debe haber salto de dt
     lastTime = null;
@@ -174,8 +179,8 @@ export function createArkanoidEngine(
     if (mode === "ended" || mode === "levelcomplete") return;
 
     let dir = 0;
-    if (keys.ArrowLeft || keys.KeyA) dir -= 1;
-    if (keys.ArrowRight || keys.KeyD) dir += 1;
+    if (keys.ArrowLeft || keys.KeyA || keys.TouchLeft) dir -= 1;
+    if (keys.ArrowRight || keys.KeyD || keys.TouchRight) dir += 1;
     paddle.x += dir * paddle.speed * dt;
     clampPaddle(paddle);
 
@@ -270,6 +275,28 @@ export function createArkanoidEngine(
   function onClick() {
     if (paused || mode === "ended") return;
     advance();
+  }
+
+  // Gamepad táctil: ← → se mantienen en el mismo mapa keys con nombres propios
+  const TOUCH_KEYS: Partial<Record<GameInput, string>> = {
+    left: "TouchLeft",
+    right: "TouchRight",
+  };
+
+  function releaseTouch() {
+    for (const code of Object.values(TOUCH_KEYS)) keys[code] = false;
+  }
+
+  function press(input: GameInput) {
+    if (destroyed || paused || mode === "ended") return;
+    const code = TOUCH_KEYS[input];
+    if (code) keys[code] = true;
+    else if (input === "a") advance();
+  }
+
+  function release(input: GameInput) {
+    const code = TOUCH_KEYS[input];
+    if (code) keys[code] = false;
   }
 
   window.addEventListener("keydown", onKeyDown);
@@ -386,5 +413,7 @@ export function createArkanoidEngine(
       // El loop no pinta en pausa: se redibuja aquí para ver la skin al momento
       if (!destroyed) draw();
     },
+    press,
+    release,
   };
 }
