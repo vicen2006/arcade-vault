@@ -32,6 +32,7 @@ Usa siempre /frontend-design para diseñar interfaz de usuario.
 Project skills in `.claude/skills/` (versions pinned in `skills-lock.json`):
 
 - `/spec` and `/spec-impl` — from `Klerith/fernando-skills` (`npx skills@latest add Klerith/fernando-skills`). Config in `specs/.spec-config.yml`: `AutoCreateBranch: true`, `AutoCommitSteps: false`.
+- `/spec-impl-game <NN-juego-slug>` — project skill: same flow as `/spec-impl` (reads its SKILL.md as source of truth) for a game spec, then runs `@skin-designer` and afterwards `@mobile-porter` on the new game id, sequentially (never in parallel).
 - `/add-game <nombre> [carpeta de references/started-games]` — project skill that writes only the spec for a new playable game (engine + HUD + leaderboard). Never writes code; implementation goes through `/spec-impl`.
 - `/frontend-design` — from `anthropics/skills`.
 
