@@ -841,6 +841,17 @@
     object-fit: contain;
     image-rendering: pixelated;
   }
+  /* RANARIA: canvas 4:3 (640x480, 16x12 celdas) que llena el CRT 4:3 sin barras. */
+  .ranaria-wrap {
+    position: absolute; inset: 0;
+    background: #000;
+  }
+  .ranaria-canvas {
+    display: block;
+    width: 100%; height: 100%;
+    object-fit: contain;
+    image-rendering: pixelated;
+  }
   /* touch gamepad: panel de mandos del mueble arcade, solo en pantallas táctiles */
   .touch-gamepad {
     display: none;

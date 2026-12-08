@@ -10,6 +10,7 @@ Este archivo lo mantiene `@skin-designer`: actualiza la fila del juego cada vez 
 | `arkanoid` | `lib/games/arkanoid/`  | ✅      | ✅    | ✅   | —             | completo   | 2026-12-05 |
 | `snake`    | `lib/games/snake/`     | ✅      | ✅    | ✅   | —             | completo   | 2026-12-05 |
 | `rocas`    | `lib/games/asteroids/` | ✅      | ✅    | ✅   | —             | completo   | 2026-12-05 |
+| `ranaria`  | `lib/games/ranaria/`   | ✅      | ✅    | ✅   | —             | completo   | 2026-12-08 |
 
 Leyenda: ✅ cumple · ⚠️ existe pero no cumple la norma · ❌ falta.
 
