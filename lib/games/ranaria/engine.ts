@@ -5,9 +5,13 @@ import {
   GOAL_COLS,
   GOAL_WIDTH,
   H,
+  GOAL_POINTS,
   JUMP_MS,
   MAX_DT,
+  MAX_SCORE,
   MIN_TIME,
+  ROUND_POINTS,
+  ROW_POINTS,
   ROW_GOALS,
   ROW_MEDIAN,
   ROW_RIVER_BOT,
@@ -18,12 +22,15 @@ import {
   START_COL,
   START_LIVES,
   TIME_BAR_H,
+  TIME_POINTS,
   TIME_STEP,
   W,
 } from "./constants";
 import {
   buildLanes,
   getSupport,
+  goalIndexAt,
+  hitsVehicle,
   isDiving,
   laneAt,
   moveLanes,
@@ -205,12 +212,90 @@ export function createRanariaEngine(
     startJump(dir);
   }
 
+  function addScore(points: number) {
+    score = Math.min(MAX_SCORE, score + points * level);
+  }
+
+  function endGame() {
+    mode = "ended";
+    if (gameOverSent) return;
+    gameOverSent = true;
+    callbacks.onGameOver(score);
+  }
+
+  // Nuevo intento desde el inicio con el tiempo completo
+  function resetAttempt() {
+    frog = createFrog();
+    facing = "up";
+    pendingDir = null;
+    bestRow = ROW_START;
+    timeLeft = timeFor(level);
+  }
+
+  function die() {
+    lives -= 1;
+    emitStats();
+    if (lives <= 0) {
+      endGame();
+      return;
+    }
+    resetAttempt();
+  }
+
+  // Al llenar las 5 bocas se vacían, sube el nivel y se reconstruyen los carriles
+  function completeRound() {
+    addScore(ROUND_POINTS);
+    level += 1;
+    goals = GOAL_COLS.map(() => false);
+    lanes = buildLanes(level);
+    diveClock = 0;
+  }
+
+  function reachGoal() {
+    const i = goalIndexAt(frog.x);
+    // Muro o boca ocupada
+    if (i < 0 || goals[i]) {
+      die();
+      return;
+    }
+    goals[i] = true;
+    addScore(GOAL_POINTS + TIME_POINTS * Math.floor(timeLeft));
+    if (goals.every(Boolean)) completeRound();
+    emitStats();
+    resetAttempt();
+  }
+
+  // Vehículo, agua sin apoyo (o tortuga sumergida) y arrastre fuera del borde
+  function isHazard(): boolean {
+    const lane = laneAt(lanes, frog.row);
+    if (!lane) return false;
+    if (lane.kind === "road") return hitsVehicle(lane, frog.x);
+    const center = frog.x + CELL / 2;
+    if (center < 0 || center > W) return true;
+    return !getSupport(lane, frog.x, diveClock);
+  }
+
   function land() {
     frog.jumping = false;
     frog.x = frog.toX;
     frog.row = frog.toRow;
     // Fuera del río la rana vuelve a la rejilla
     if (!isRiver(frog.row)) frog.x = Math.round(frog.x / CELL) * CELL;
+
+    if (frog.row === ROW_GOALS) {
+      reachGoal();
+      return;
+    }
+    if (isHazard()) {
+      die();
+      return;
+    }
+    // Solo puntúa la primera vez que se alcanza cada fila en el intento
+    if (frog.row < bestRow) {
+      bestRow = frog.row;
+      addScore(ROW_POINTS);
+      emitStats();
+    }
   }
 
   function updateFrog(dt: number) {
@@ -218,6 +303,7 @@ export function createRanariaEngine(
       frog.jumpT += dt * 1000;
       if (frog.jumpT < JUMP_MS) return;
       land();
+      // Si murió o llegó a una boca, resetAttempt ya vació el salto pendiente
       if (mode !== "playing") return;
       const next = pendingDir;
       pendingDir = null;
@@ -230,6 +316,7 @@ export function createRanariaEngine(
     if (lane && getSupport(lane, frog.x, diveClock)) {
       frog.x += lane.speed * lane.dir * dt;
     }
+    if (isHazard()) die();
   }
 
   function setPaused(value: boolean, notify: boolean) {
@@ -244,6 +331,11 @@ export function createRanariaEngine(
     if (mode !== "playing") return;
     moveLanes(lanes, dt);
     diveClock += dt;
+    timeLeft -= dt;
+    if (timeLeft <= 0) {
+      die();
+      return;
+    }
     updateFrog(dt);
   }
 
