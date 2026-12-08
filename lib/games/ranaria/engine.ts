@@ -1,7 +1,6 @@
 import {
   BASE_TIME,
   CELL,
-  COLORS,
   GOAL_COLS,
   GOAL_WIDTH,
   H,
@@ -39,6 +38,7 @@ import {
   type Frog,
   type Lane,
 } from "./entities";
+import { DEFAULT_SKIN, SKINS, type SkinName } from "./skins";
 import type { GameInput } from "../types";
 
 export interface RanariaStats {
@@ -59,6 +59,7 @@ export interface RanariaEngine {
   resume(): void;
   restart(): void;
   destroy(): void;
+  setSkin(name: SkinName): void; // redibuja al momento, también en pausa o game over
   press(input: GameInput): void; // gamepad táctil
   release(input: GameInput): void;
 }
@@ -149,6 +150,7 @@ export function createRanariaEngine(
   let lastTime: number | null = null;
   let frameId = 0;
   let lastStats: RanariaStats | null = null;
+  let skin = SKINS[DEFAULT_SKIN];
 
   // ── Lógica ──────────────────────────────────────────────────────────────────
   function emitStats(force = false) {
@@ -376,28 +378,38 @@ export function createRanariaEngine(
   document.addEventListener("visibilitychange", onVisibilityChange);
 
   // ── Dibujo ──────────────────────────────────────────────────────────────────
+  // Brillo de la skin glow; quien lo activa debe envolverlo en save/restore
+  function glowOn(c: CanvasRenderingContext2D, color: string) {
+    if (skin.glow <= 0) return;
+    c.shadowBlur = skin.glow;
+    c.shadowColor = color;
+  }
+
   function drawBoard(c: CanvasRenderingContext2D) {
     // Metas: muro con 5 bocas
-    c.fillStyle = COLORS.goalWall;
+    c.fillStyle = skin.colors.goalWall;
     c.fillRect(0, ROW_GOALS * CELL, W, CELL);
     GOAL_COLS.forEach((col, i) => {
       const x = col * CELL;
-      c.fillStyle = COLORS.goalBay;
+      c.fillStyle = skin.colors.goalBay;
       c.fillRect(x, ROW_GOALS * CELL, GOAL_WIDTH * CELL, CELL);
-      c.strokeStyle = COLORS.goalEdge;
+      c.save();
+      glowOn(c, skin.colors.goalEdge);
+      c.strokeStyle = skin.colors.goalEdge;
       c.lineWidth = 2;
       c.strokeRect(x + 2, ROW_GOALS * CELL + 2, GOAL_WIDTH * CELL - 4, CELL - 4);
+      c.restore();
       if (goals[i]) {
-        drawFrogShape(c, x + (GOAL_WIDTH * CELL) / 2, ROW_GOALS * CELL + CELL / 2, "down", false, COLORS.frogHome);
+        drawFrogShape(c, x + (GOAL_WIDTH * CELL) / 2, ROW_GOALS * CELL + CELL / 2, "down", false, skin.colors.frogHome);
       }
     });
 
     // Río con ondas
     const riverY = ROW_RIVER_TOP * CELL;
     const riverH = (ROW_RIVER_BOT - ROW_RIVER_TOP + 1) * CELL;
-    c.fillStyle = COLORS.river;
+    c.fillStyle = skin.colors.river;
     c.fillRect(0, riverY, W, riverH);
-    c.fillStyle = COLORS.riverLine;
+    c.fillStyle = skin.colors.riverLine;
     for (let row = ROW_RIVER_TOP; row <= ROW_RIVER_BOT; row++) {
       const shift = (row % 2) * 20;
       for (let x = shift; x < W; x += 40) c.fillRect(x, row * CELL + CELL / 2, 14, 2);
@@ -405,21 +417,35 @@ export function createRanariaEngine(
 
     // Mediana e inicio seguros
     for (const row of [ROW_MEDIAN, ROW_START]) {
-      c.fillStyle = row === ROW_MEDIAN ? COLORS.median : COLORS.start;
+      c.fillStyle = row === ROW_MEDIAN ? skin.colors.median : skin.colors.start;
       c.fillRect(0, row * CELL, W, CELL);
-      c.fillStyle = COLORS.safeEdge;
+      c.fillStyle = skin.colors.safeEdge;
       c.fillRect(0, row * CELL, W, 2);
       c.fillRect(0, row * CELL + CELL - 2, W, 2);
     }
 
     // Carretera con líneas discontinuas entre carriles
     const roadY = ROW_ROAD_TOP * CELL;
-    c.fillStyle = COLORS.road;
+    c.fillStyle = skin.colors.road;
     c.fillRect(0, roadY, W, (ROW_ROAD_BOT - ROW_ROAD_TOP + 1) * CELL);
-    c.fillStyle = COLORS.roadLine;
+    c.fillStyle = skin.colors.roadLine;
     for (let row = ROW_ROAD_TOP + 1; row <= ROW_ROAD_BOT; row++) {
       for (let x = 10; x < W; x += 40) c.fillRect(x, row * CELL - 1, 20, 2);
     }
+
+    // Cuadrícula tenue (solo en las skins que la definen)
+    if (skin.grid) {
+      c.fillStyle = skin.grid;
+      for (let x = CELL; x < W; x += CELL) c.fillRect(x, 0, 1, H);
+      for (let y = CELL; y < H; y += CELL) c.fillRect(0, y, W, 1);
+    }
+  }
+
+  // Líneas CRT sobre toda la escena
+  function drawScanlines(c: CanvasRenderingContext2D) {
+    if (!skin.scanlines) return;
+    c.fillStyle = skin.scanlines;
+    for (let y = 0; y < H; y += 3) c.fillRect(0, y, W, 1);
   }
 
   function drawEntity(c: CanvasRenderingContext2D, lane: Lane, e: Entity) {
@@ -428,26 +454,30 @@ export function createRanariaEngine(
     const w = e.width * CELL;
     // Frente del vehículo según el sentido del carril
     const front = lane.dir === 1 ? x + w : x;
+    c.save();
 
     if (e.kind === "car") {
-      c.fillStyle = COLORS.car;
+      glowOn(c, skin.colors.car);
+      c.fillStyle = skin.colors.car;
       c.fillRect(x + 4, y + 8, w - 8, CELL - 16);
-      c.fillStyle = COLORS.road;
+      c.fillStyle = skin.colors.road;
       c.fillRect(x + w / 2 - 5, y + 11, 10, CELL - 22);
-      c.fillStyle = COLORS.carLight;
+      c.fillStyle = skin.colors.carLight;
       const lx = lane.dir === 1 ? front - 8 : front + 4;
       c.fillRect(lx, y + 10, 4, 5);
       c.fillRect(lx, y + CELL - 15, 4, 5);
     } else if (e.kind === "truck") {
-      c.fillStyle = COLORS.truck;
+      glowOn(c, skin.colors.truck);
+      c.fillStyle = skin.colors.truck;
       c.fillRect(x + 3, y + 6, w - 6, CELL - 12);
-      c.fillStyle = COLORS.truckCab;
+      c.fillStyle = skin.colors.truckCab;
       const cx = lane.dir === 1 ? front - 15 : front + 3;
       c.fillRect(cx, y + 8, 12, CELL - 16);
     } else if (e.kind === "log") {
-      c.fillStyle = COLORS.log;
+      glowOn(c, skin.colors.log);
+      c.fillStyle = skin.colors.log;
       c.fillRect(x + 2, y + 7, w - 4, CELL - 14);
-      c.fillStyle = COLORS.logEdge;
+      c.fillStyle = skin.colors.logEdge;
       c.fillRect(x + 2, y + 7, 5, CELL - 14);
       c.fillRect(x + w - 7, y + 7, 5, CELL - 14);
       for (let i = 1; i < e.width; i++) c.fillRect(x + i * CELL - 6, y + 14, 12, 2);
@@ -456,23 +486,30 @@ export function createRanariaEngine(
       for (let i = 0; i < e.width; i++) {
         const cx = x + i * CELL + CELL / 2;
         const cy = y + CELL / 2;
+        // En estilo pixel la tortuga es un bloque cuadrado
+        const pixel = skin.style === "pixel";
         c.beginPath();
-        c.arc(cx, cy, 14, 0, Math.PI * 2);
+        if (pixel) c.rect(cx - 13, cy - 13, 26, 26);
+        else c.arc(cx, cy, 14, 0, Math.PI * 2);
         if (diving) {
           // Sumergida: solo el contorno, no sirve de apoyo
-          c.strokeStyle = COLORS.turtleDiving;
+          c.strokeStyle = skin.colors.turtleDiving;
           c.lineWidth = 2;
           c.stroke();
         } else {
-          c.fillStyle = COLORS.turtle;
+          glowOn(c, skin.colors.turtle);
+          c.fillStyle = skin.colors.turtle;
           c.fill();
           c.beginPath();
-          c.arc(cx, cy, 8, 0, Math.PI * 2);
-          c.fillStyle = COLORS.turtleShell;
+          if (pixel) c.rect(cx - 7, cy - 7, 14, 14);
+          else c.arc(cx, cy, 8, 0, Math.PI * 2);
+          c.fillStyle = skin.colors.turtleShell;
           c.fill();
         }
       }
     }
+
+    c.restore();
   }
 
   // Rana centrada en (cx, cy); con el salto en curso las patas se estiran
@@ -488,18 +525,25 @@ export function createRanariaEngine(
     c.translate(cx, cy);
     c.rotate(FACING_ANGLE[dir]);
     const reach = leaping ? 15 : 10;
+    glowOn(c, color);
     c.fillStyle = color;
     c.fillRect(-reach, -reach, 6, 6);
     c.fillRect(reach - 6, -reach, 6, 6);
     c.fillRect(-reach, reach - 6, 6, 6);
     c.fillRect(reach - 6, reach - 6, 6, 6);
-    c.beginPath();
-    c.arc(0, 0, 11, 0, Math.PI * 2);
-    c.fill();
-    c.fillStyle = COLORS.frogEye;
+    // En estilo pixel el cuerpo es un bloque cuadrado
+    if (skin.style === "pixel") {
+      c.fillRect(-8, -11, 16, 22);
+    } else {
+      c.beginPath();
+      c.arc(0, 0, 11, 0, Math.PI * 2);
+      c.fill();
+    }
+    c.shadowBlur = 0;
+    c.fillStyle = skin.colors.frogEye;
     c.fillRect(-7, -9, 5, 5);
     c.fillRect(2, -9, 5, 5);
-    c.fillStyle = COLORS.frogPupil;
+    c.fillStyle = skin.colors.frogPupil;
     c.fillRect(-6, -9, 2, 2);
     c.fillRect(4, -9, 2, 2);
     c.restore();
@@ -509,15 +553,15 @@ export function createRanariaEngine(
     const t = frog.jumping ? Math.min(frog.jumpT / JUMP_MS, 1) : 1;
     const x = frog.jumping ? frog.fromX + (frog.toX - frog.fromX) * t : frog.x;
     const row = frog.jumping ? frog.fromRow + (frog.toRow - frog.fromRow) * t : frog.row;
-    drawFrogShape(c, x + CELL / 2, row * CELL + CELL / 2, facing, frog.jumping, COLORS.frog);
+    drawFrogShape(c, x + CELL / 2, row * CELL + CELL / 2, facing, frog.jumping, skin.colors.frog);
   }
 
   // Barra de tiempo en el borde inferior: verde, amarilla bajo el 50 %, roja bajo el 25 %
   function drawTimeBar(c: CanvasRenderingContext2D) {
     const ratio = Math.max(0, timeLeft / timeFor(level));
-    c.fillStyle = COLORS.timeTrack;
+    c.fillStyle = skin.colors.timeTrack;
     c.fillRect(0, H - TIME_BAR_H, W, TIME_BAR_H);
-    c.fillStyle = ratio < 0.25 ? COLORS.timeLow : ratio < 0.5 ? COLORS.timeWarn : COLORS.timeOk;
+    c.fillStyle = ratio < 0.25 ? skin.colors.timeLow : ratio < 0.5 ? skin.colors.timeWarn : skin.colors.timeOk;
     c.fillRect(0, H - TIME_BAR_H, W * ratio, TIME_BAR_H);
   }
 
@@ -530,6 +574,7 @@ export function createRanariaEngine(
     }
     drawFrog(c);
     drawTimeBar(c);
+    drawScanlines(c);
   }
 
   // ── Loop ────────────────────────────────────────────────────────────────────
@@ -576,6 +621,11 @@ export function createRanariaEngine(
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
       document.removeEventListener("visibilitychange", onVisibilityChange);
+    },
+    setSkin(name) {
+      skin = SKINS[name];
+      // En pausa o game over el loop no pinta: se redibuja aquí
+      if (!destroyed) draw();
     },
     press(input) {
       if (destroyed || paused || mode === "ended") return;
