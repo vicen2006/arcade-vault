@@ -26,6 +26,27 @@ export async function updateSession(request: NextRequest) {
     },
   );
   // No ejecutar código entre createServerClient y getClaims(): refresca el token de sesión.
-  await supabase.auth.getClaims();
+  const { data } = await supabase.auth.getClaims();
+  const hasSession = Boolean(data?.claims);
+  const { pathname } = request.nextUrl;
+  // Solo el flujo de auth: el resto de rutas sigue público (se juega como invitado).
+  if (!hasSession && pathname === "/auth/nueva-contrasena") {
+    return redirectWithCookies(request, "/auth?error=enlace", supabaseResponse);
+  }
+  if (hasSession && (pathname === "/auth" || pathname === "/auth/recuperar")) {
+    return redirectWithCookies(request, "/", supabaseResponse);
+  }
   return supabaseResponse;
+}
+// Copia las cookies refrescadas para no perder la sesión en la redirección.
+function redirectWithCookies(
+  request: NextRequest,
+  path: string,
+  supabaseResponse: NextResponse,
+) {
+  const response = NextResponse.redirect(new URL(path, request.url));
+  supabaseResponse.cookies
+    .getAll()
+    .forEach((cookie) => response.cookies.set(cookie));
+  return response;
 }
