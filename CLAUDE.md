@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Arcade Vault: online platform to play retro games and compete for high scores. Next.js App Router app backed by Supabase (catalog + leaderboard) and Resend (contact form). UI copy, specs, comments and commit messages are in Spanish.
 
-The project follows Spec Driven Design. Write a spec before implementing features; specs live in `specs/NN-slug.md` (01–09 so far) and are implemented on a branch `spec-NN-slug`.
+The project follows Spec Driven Design. Write a spec before implementing features; specs live in `specs/NN-slug.md` (01–11 so far) and are implemented on a branch `spec-NN-slug`. Game-jam specs not yet implemented live in `specs/game-jam/<tema>/`.
 
 ## Commands
 
@@ -29,19 +29,22 @@ Next.js 16.4.6 / React 19.3 — APIs and conventions differ from older training 
 
 Usa siempre /frontend-design para diseñar interfaz de usuario.
 
-Project skills in `.claude/skills/` (versions pinned in `skills-lock.json`):
+Skills in `.claude/skills/`. External ones are pinned in `skills-lock.json`:
 
 - `/spec` and `/spec-impl` — from `Klerith/fernando-skills` (`npx skills@latest add Klerith/fernando-skills`). Config in `specs/.spec-config.yml`: `AutoCreateBranch: true`, `AutoCommitSteps: false`.
-- `/spec-impl-game <NN-juego-slug>` — project skill: same flow as `/spec-impl` (reads its SKILL.md as source of truth) for a game spec, then runs `@skin-designer` and afterwards `@mobile-porter` on the new game id, sequentially (never in parallel).
-- `/add-game <nombre> [carpeta de references/started-games]` — project skill that writes only the spec for a new playable game (engine + HUD + leaderboard). Never writes code; implementation goes through `/spec-impl`.
 - `/frontend-design` — from `anthropics/skills`.
 
-Subagents in `.claude/agents/`:
+Local project skills (not in `skills-lock.json`):
 
-- `@game-planner` — decides which new game fits the platform (catalog gaps, feasibility, originality) and hands off to `/add-game`. Read-only except its persistent memory in `.claude/agent-memory/game-planner/` (`memory: project`), where it logs past suggestions and their status.
-- `@game-jam <tema>` — given a theme, designs 3 distinct games and writes one full spec per game in `specs/game-jam/<tema>/NN-juego-<game-id>.md` (one folder per jam) (same format as specs 07–09). Writes only specs; to implement one, move it to `specs/` and run `/spec-impl`.
-- `@skin-designer <id>` — applies `clasico` (default), `retro` and `neon` skins to ONE game named by the user (pattern: `lib/games/tetris/skins.ts`), verifies with tsc/lint and updates `references/game-with-themes.md` (registry of which games have skins). Without an id it changes nothing and asks for one.
-- `@mobile-porter <id>` — ports ONE new game to mobile browsers following `specs/10-controles-tactiles.md`: real `press`/`release` in the engine, `touch` layout in `GAME_REGISTRY`, browser gestures blocked, layout usable at 375x667 portrait, desktop unchanged. Audits, fixes and verifies (tsc, lint, Playwright with touch emulation; screenshots `.playwright-screenshots/mobile-<id>-*.png`). No commits. Without an id it changes nothing and asks for one.
+- `/add-game <nombre> [carpeta de references/started-games]` — writes only the spec for a new playable game (engine + HUD + leaderboard). Never writes code; implementation goes through `/spec-impl-game`.
+- `/spec-impl-game <NN-juego-slug>` — same flow as `/spec-impl` (reads its SKILL.md as source of truth) for a game spec, then runs `@skin-designer` and afterwards `@mobile-porter` on the new game id, sequentially (never in parallel).
+
+Subagents (definitions in `.claude/agents/<name>.md`; read the file for details):
+
+- `@game-planner` — recommends the next game to add and hands off to `/add-game`. Persistent memory in `.claude/agent-memory/game-planner/`.
+- `@game-jam <tema>` — designs 3 games for a theme and writes their specs in `specs/game-jam/<tema>/`.
+- `@skin-designer <id>` — adds `clasico`/`retro`/`neon` skins to one game and updates `references/game-with-themes.md`.
+- `@mobile-porter <id>` — ports one game to mobile browsers following `specs/10-controles-tactiles.md`.
 
 `.claude/hooks/format-lint.mjs` runs ESLint `--fix` + Prettier on an edited file and strips blank lines from code files (skips `node_modules`, `.next`, `references`). It is not currently registered in `.claude/settings.json`.
 
@@ -59,9 +62,9 @@ Routes (`app/`): `/` home landing, `/biblioteca` game library, `/juegos/[id]` de
 
 Each playable game is a framework-free TS engine plus a React canvas wrapper:
 
-- `lib/games/<id>/` — `engine.ts` (game loop, input, state), `entities.ts`, `constants.ts`, and optionally `sprites.ts`, `audio.ts`, etc. Assets go in `public/games/<id>/`.
-- `components/games/<id>-canvas.tsx` — mounts the engine, implements `GameCanvasProps` from `lib/games/types.ts` (callbacks `onStats`, `onGameOver`, `onPauseChange`; `ref` exposes `pause`/`resume`/`restart`).
-- `lib/games/registry.ts` — `GAME_REGISTRY` maps a `games.id` to `{ Canvas, initialStats, label }`. `components/game-player.tsx` uses it; ids not in the registry fall back to the mock player.
+- `lib/games/<id>/` — `engine.ts` (game loop, input, state), `entities.ts`, `constants.ts`, `skins.ts` (`clasico` default, `retro`, `neon`; pattern `lib/games/tetris/skins.ts`, status per game in `references/game-with-themes.md`), and optionally `sprites.ts`, `audio.ts`, etc. Assets go in `public/games/<id>/`.
+- `components/games/<id>-canvas.tsx` — mounts the engine, implements `GameCanvasProps` from `lib/games/types.ts` (callbacks `onStats`, `onGameOver`, `onPauseChange`; `ref` exposes `pause`/`resume`/`restart` and `press`/`release` for touch input).
+- `lib/games/registry.ts` — `GAME_REGISTRY` maps a `games.id` to `{ Canvas, initialStats, label, touch }`. `components/game-player.tsx` uses it; ids not in the registry fall back to the mock player. `touch` (`TouchLayout`) defines the mobile gamepad rendered by `components/touch-gamepad.tsx` (spec 10).
 
 The list of implemented games (id, title, category, color, short description) lives in `references/implemented-games/juegos-implementados.md`. Read it when the task involves the implemented games, and add a row there when a new game is implemented. Catalog ids not in that file still use the mock player. Renaming a catalog id needs a migration (see `supabase/migrations/20261201000000_rename_caida_to_tetris.sql`).
 
