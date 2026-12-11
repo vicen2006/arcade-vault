@@ -2,11 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useSession } from "@/lib/session";
 
 export function AuthForm() {
   const router = useRouter();
-  const { login } = useSession();
   const [tab, setTab] = useState<"in" | "up">("in");
   const [user, setUser] = useState("");
   const [pass, setPass] = useState("");
@@ -14,7 +12,7 @@ export function AuthForm() {
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    login({ name: (user || "PLAYER1").toUpperCase().slice(0, 10) });
+    // Temporal (SPEC 12, paso 5): el mock ya no inicia sesión; el paso 6 conecta las server actions.
     router.push("/");
   };
 
