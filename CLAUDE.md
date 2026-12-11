@@ -50,12 +50,12 @@ Subagents (definitions in `.claude/agents/<name>.md`; read the file for details)
 
 ## Architecture
 
-Routes (`app/`): `/` home landing, `/biblioteca` game library, `/juegos/[id]` detail + leaderboard, `/juegos/[id]/jugar` player, `/salon` hall of fame, `/acerca` about + contact form (`actions.ts` server action), `/auth` login.
+Routes (`app/`): `/` home landing, `/biblioteca` game library, `/juegos/[id]` detail + leaderboard, `/juegos/[id]/jugar` player, `/salon` hall of fame, `/acerca` about + contact form (`actions.ts` server action), `/auth` login/sign-up (+ `/auth/confirm`, `/auth/recuperar`, `/auth/nueva-contrasena`).
 
 - **Data**: `lib/games-repo.ts` reads `games`, `scores` and the `game_stats` view with `createPublicClient()` (no cookies) inside `"use cache"` functions tagged `games`/`scores`. `lib/data.ts` holds shared types (`Game`, `ScoreRow`, categories, colors). `lib/home-data.ts` is still static mock data for the home page.
 - **Supabase clients** (`lib/supabase/`): `client.ts` (browser), `server.ts` (server, cookies), `public.ts` (cacheable public reads), `proxy.ts` (session refresh). Types in `lib/database.types.ts` (regenerate with the Supabase MCP `generate_typescript_types`). Migrations in `supabase/migrations/`. RLS: public select on `games`/`scores`, public insert on `scores` (initials 1–12 chars, score 0–10,000,000).
 - **Scores**: `lib/scores.ts` `saveScore(gameId, initials, score)` inserts from the browser client after game over.
-- **Session**: `lib/session.tsx` is a client-side mock (`localStorage` key `av_user`); there is no real Supabase Auth yet.
+- **Session**: Supabase Auth (spec 12): email + password with email confirmation, Google and GitHub. `lib/session.tsx` `useSession()` reads `getUser()` + `profiles.username` in the browser (`user`, `loading`, `refresh`, `signOut`); call `refresh()` after a server action signs in. Server actions in `app/auth/actions.ts`, shared validation/messages in `lib/auth.ts`. `/auth/confirm` exchanges the PKCE `code` (email links and OAuth); default email templates, no custom SMTP, so links must open in the same browser. `profiles` rows are created by the `handle_new_user` trigger (OAuth usernames derived and de-duplicated there). All routes stay public.
 - **Contact**: `app/acerca/actions.ts` validates with `lib/contact.ts`, has a honeypot field, and sends via Resend.
 
 ### Games
