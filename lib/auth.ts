@@ -1,5 +1,8 @@
 export const USERNAME_RE = /^[A-Za-z0-9_]{3,12}$/;
 export const MIN_PASSWORD = 8;
+// Símbolos: el mismo conjunto que acepta Supabase (!@#$%^&*()_+-=[]{};'\:"|<>?,./`~).
+export const PASSWORD_RE =
+  /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=[\]{};'\\:"|<>?,./`~]).{8,}$/;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -13,7 +16,7 @@ export const MESSAGES = {
   usernameTaken: "Ese username ya está en uso",
   email: "Escribe un email válido",
   emailTaken: "Ese email ya tiene cuenta",
-  password: `La contraseña debe tener al menos ${MIN_PASSWORD} caracteres`,
+  password: `La contraseña debe tener al menos ${MIN_PASSWORD} caracteres, con minúscula, mayúscula, número y símbolo`,
   passwordRequired: "Escribe tu contraseña",
   passwordMismatch: "Las contraseñas no coinciden",
   invalidCredentials: "Email o contraseña incorrectos",
@@ -37,8 +40,11 @@ export function validateSignUp(input: {
 }): AuthFormState | null {
   if (!USERNAME_RE.test(input.username)) return fieldError("username", MESSAGES.username);
   if (!EMAIL_RE.test(input.email)) return fieldError("email", MESSAGES.email);
-  if (input.password.length < MIN_PASSWORD) return fieldError("password", MESSAGES.password);
-  return null;
+  return validatePassword(input.password);
+}
+
+export function validatePassword(password: string): AuthFormState | null {
+  return PASSWORD_RE.test(password) ? null : fieldError("password", MESSAGES.password);
 }
 
 export function validateSignIn(input: { email: string; password: string }): AuthFormState | null {

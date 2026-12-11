@@ -69,7 +69,7 @@ export function NewPasswordForm() {
                 </span>
               ) : (
                 <span id="np-pass-hint" className="field-hint">
-                  Mínimo {MIN_PASSWORD} caracteres.
+                  Mínimo {MIN_PASSWORD} caracteres, con minúscula, mayúscula, número y símbolo.
                 </span>
               )}
             </div>

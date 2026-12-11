@@ -4,9 +4,9 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import {
   MESSAGES,
-  MIN_PASSWORD,
   authErrorMessage,
   validateEmail,
+  validatePassword,
   validateSignIn,
   validateSignUp,
   type AuthFormState,
@@ -129,9 +129,8 @@ export async function updatePassword(
   } = await supabase.auth.getUser();
   if (!user) return { status: "error", message: MESSAGES.invalidLink };
 
-  if (password.length < MIN_PASSWORD) {
-    return { status: "error", field: "password", message: MESSAGES.password };
-  }
+  const weak = validatePassword(password);
+  if (weak) return weak;
   if (password !== confirm) {
     return { status: "error", field: "password", message: MESSAGES.passwordMismatch };
   }
