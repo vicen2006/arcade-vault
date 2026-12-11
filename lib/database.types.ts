@@ -25,6 +25,7 @@ export type Database = {
           sort_order: number
           title: string
         }
+        ComputedFields: never
         Insert: {
           cat: string
           color: string
@@ -47,6 +48,25 @@ export type Database = {
         }
         Relationships: []
       }
+      profiles: {
+        Row: {
+          created_at: string
+          id: string
+          username: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id: string
+          username: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          username?: string
+        }
+        Relationships: []
+      }
       scores: {
         Row: {
           created_at: string
@@ -55,6 +75,7 @@ export type Database = {
           initials: string
           score: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           game_id: string
@@ -94,6 +115,7 @@ export type Database = {
           game_id: string | null
           plays: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
     }
