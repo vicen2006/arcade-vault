@@ -68,7 +68,7 @@ Each playable game is a framework-free TS engine plus a React canvas wrapper:
 
 The list of implemented games (id, title, category, color, short description) lives in `references/implemented-games/juegos-implementados.md`. Read it when the task involves the implemented games, and add a row there when a new game is implemented. Catalog ids not in that file still use the mock player. Renaming a catalog id needs a migration (see `supabase/migrations/20261201000000_rename_caida_to_tetris.sql`).
 
-`references/` holds the original vanilla-JS games (`started-games/`), source assets and UI templates. Read-only: never modify it, except `implemented-games/juegos-implementados.md` and `game-with-themes.md`.
+`references/` holds the original vanilla-JS games (`started-games/`), source assets and UI templates. Read-only: never modify it, except `implemented-games/juegos-implementados.md`, `game-with-themes.md` and `security/security-checklist.md` (mark security items as they get done).
 
 ## Setup notes
 
