@@ -2,13 +2,38 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSession } from "@/lib/session";
 
 export function Nav() {
   const pathname = usePathname();
   const { user, signOut } = useSession();
   const [open, setOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  // Menú de usuario: se cierra con clic fuera y con Escape.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onPointer = (e: PointerEvent) => {
+      if (!menuRef.current?.contains(e.target as Node)) setMenuOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [menuOpen]);
+
+  const handleSignOut = async () => {
+    setMenuOpen(false);
+    setOpen(false);
+    await signOut();
+  };
 
   const isHome = pathname === "/";
   const isLibrary = pathname.startsWith("/biblioteca") || pathname.startsWith("/juegos");
@@ -46,9 +71,23 @@ export function Nav() {
           <span>CRÉDITOS · 03</span>
         </div>
         {user ? (
-          <button className="btn ghost auth-btn" onClick={signOut}>
-            {user.name} ▾
-          </button>
+          <div className="user-menu" ref={menuRef}>
+            <button
+              className="btn ghost auth-btn"
+              aria-haspopup="menu"
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen((v) => !v)}
+            >
+              {user.name} ▾
+            </button>
+            {menuOpen && (
+              <div className="user-menu-pop" role="menu">
+                <button type="button" role="menuitem" onClick={handleSignOut}>
+                  Cerrar sesión
+                </button>
+              </div>
+            )}
+          </div>
         ) : (
           <Link href="/auth" className="btn auth-btn">
             Iniciar Sesión
@@ -80,9 +119,15 @@ export function Nav() {
         <Link href="/acerca" className={isAbout ? "active" : ""} onClick={close}>
           Acerca de
         </Link>
-        <Link href="/auth" className={isAuth ? "active" : ""} onClick={close}>
-          {user ? "Cuenta" : "Iniciar Sesión"}
-        </Link>
+        {user ? (
+          <button type="button" className="av-mobile-signout" onClick={handleSignOut}>
+            Cerrar sesión
+          </button>
+        ) : (
+          <Link href="/auth" className={isAuth ? "active" : ""} onClick={close}>
+            Iniciar Sesión
+          </Link>
+        )}
         <div style={{ flex: 1 }}></div>
         <div
           className="pixel"

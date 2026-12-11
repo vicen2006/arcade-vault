@@ -191,6 +191,21 @@
   .av-nav .coin-counter .coin { width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff8b0, #f5ff00 60%, #b0b800); box-shadow: 0 0 8px var(--yellow); }
   .av-nav .auth-btn { margin-left: 16px; }
   .av-nav .hamburger { display: none; }
+  .av-nav .user-menu { position: relative; display: flex; }
+  .av-nav .user-menu-pop {
+    position: absolute; top: calc(100% + 8px); right: 0; z-index: 70;
+    min-width: 180px; padding: 6px;
+    background: var(--bg-2); border: 1px solid var(--line);
+    box-shadow: 0 0 18px rgba(0,245,255,0.18);
+  }
+  .av-nav .user-menu-pop button {
+    width: 100%; padding: 12px; text-align: left;
+    font-family: var(--pixel); font-size: 9px; letter-spacing: 0.12em;
+    background: transparent; border: 0; color: var(--ink-dim); cursor: pointer;
+  }
+  .av-nav .user-menu-pop button:hover,
+  .av-nav .user-menu-pop button:focus-visible { color: var(--magenta); background: rgba(255,0,110,0.08); outline: 0; }
+  .av-nav .user-menu .auth-btn:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 
   @media (max-width: 840px) {
     .av-nav { padding: 12px 16px; }
@@ -228,6 +243,12 @@
     border-bottom: 1px dashed var(--line-2);
   }
   .av-mobile-panel a.active { color: var(--cyan); }
+  .av-mobile-panel .av-mobile-signout {
+    padding: 14px 12px; text-align: left;
+    font-family: var(--pixel); font-size: 11px;
+    background: transparent; border: 0; border-bottom: 1px dashed var(--line-2);
+    color: var(--magenta); cursor: pointer;
+  }
   .av-mobile-backdrop {
     position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 55;
     opacity: 0; pointer-events: none; transition: opacity 180ms;
