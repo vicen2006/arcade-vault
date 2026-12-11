@@ -1,6 +1,6 @@
 # SPEC 12 — Autenticación con email, Google y GitHub
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depends on:** SPEC 01, SPEC 04, SPEC 06
 > **Date:** 2026-12-11
 > **Objective:** Sustituir la sesión mock de `/auth` por Supabase Auth con registro (username + email + contraseña y confirmación por correo), inicio de sesión con email o con Google/GitHub, cierre de sesión y recuperación de contraseña.
@@ -206,26 +206,26 @@ Cada paso deja la app arrancable con `npm run dev`.
 
 ## Acceptance criteria
 
-- [ ] `npx tsc --noEmit`, `npm run lint` y `npm run build` terminan sin errores.
-- [ ] Existe `public.profiles` con RLS activada, solo política de `select` pública, índice único sobre `lower(username)` y trigger `on_auth_user_created`; las migraciones están en `supabase/migrations/`.
-- [ ] Registrarse con username válido, email y contraseña de ≥8 caracteres muestra "Revisa tu correo" y crea una fila en `profiles` con ese username.
-- [ ] Iniciar sesión antes de confirmar el correo muestra "Confirma tu correo antes de entrar".
-- [ ] El enlace del correo de confirmación, abierto en el mismo navegador, pasa por `/auth/confirm` y deja la sesión iniciada en `/`.
-- [ ] "Continuar con Google" y "Continuar con GitHub" inician sesión, vuelven a `/` y crean una fila en `profiles` con un username válido derivado del proveedor; si ese username ya existe, se añade un sufijo numérico.
-- [ ] Cancelar el login OAuth vuelve a `/auth` con un aviso en español.
-- [ ] Con sesión, el nav muestra el username y su menú tiene "Cerrar sesión"; al pulsarlo vuelve a "Iniciar Sesión" sin recargar.
-- [ ] Con sesión, visitar `/auth` redirige a `/`.
-- [ ] Recargar la página conserva la sesión (cookies de Supabase, no `localStorage`).
-- [ ] Username con <3 o >12 caracteres o con caracteres fuera de `[A-Za-z0-9_]` se rechaza con mensaje en español sin llamar a Supabase.
-- [ ] Username ya usado (aunque cambie mayúsculas/minúsculas) muestra "Ese username ya está en uso".
-- [ ] Email ya registrado, credenciales incorrectas y contraseña corta muestran su mensaje en español.
-- [ ] "¿Olvidaste tu contraseña?" envía el correo; el enlace lleva a `/auth/nueva-contrasena`, la nueva contraseña funciona y la antigua no.
-- [ ] `/auth/nueva-contrasena` sin sesión muestra "Enlace inválido o caducado" y enlace a `/auth/recuperar`.
-- [ ] `/auth/confirm` sin `code` o con `code` inválido redirige a `/auth?error=enlace` y se muestra el aviso; un `next` absoluto (`https://…` o `//…`) se ignora.
-- [ ] Al guardar puntuación con sesión, el modal propone el username; sin sesión propone "INVITADO".
-- [ ] No queda ninguna referencia a `av_user` ni a `login(` del mock en el código (grep).
-- [ ] Home, Biblioteca, Salón, detalle, reproductor y `/acerca` funcionan como invitado sin errores de consola, en escritorio y a 375px.
-- [ ] La clave `service_role` no aparece en el repo (grep).
+- [X] `npx tsc --noEmit`, `npm run lint` y `npm run build` terminan sin errores.
+- [X] Existe `public.profiles` con RLS activada, solo política de `select` pública, índice único sobre `lower(username)` y trigger `on_auth_user_created`; las migraciones están en `supabase/migrations/`.
+- [X] Registrarse con username válido, email y contraseña de ≥8 caracteres muestra "Revisa tu correo" y crea una fila en `profiles` con ese username.
+- [X] Iniciar sesión antes de confirmar el correo muestra "Confirma tu correo antes de entrar".
+- [X] El enlace del correo de confirmación, abierto en el mismo navegador, pasa por `/auth/confirm` y deja la sesión iniciada en `/`.
+- [X] "Continuar con Google" y "Continuar con GitHub" inician sesión, vuelven a `/` y crean una fila en `profiles` con un username válido derivado del proveedor; si ese username ya existe, se añade un sufijo numérico.
+- [X] Cancelar el login OAuth vuelve a `/auth` con un aviso en español.
+- [X] Con sesión, el nav muestra el username y su menú tiene "Cerrar sesión"; al pulsarlo vuelve a "Iniciar Sesión" sin recargar.
+- [X] Con sesión, visitar `/auth` redirige a `/`.
+- [X] Recargar la página conserva la sesión (cookies de Supabase, no `localStorage`).
+- [X] Username con <3 o >12 caracteres o con caracteres fuera de `[A-Za-z0-9_]` se rechaza con mensaje en español sin llamar a Supabase.
+- [X] Username ya usado (aunque cambie mayúsculas/minúsculas) muestra "Ese username ya está en uso".
+- [x] Email ya registrado, credenciales incorrectas y contraseña corta muestran su mensaje en español.
+- [X] "¿Olvidaste tu contraseña?" envía el correo; el enlace lleva a `/auth/nueva-contrasena`, la nueva contraseña funciona y la antigua no.
+- [X] `/auth/nueva-contrasena` sin sesión muestra "Enlace inválido o caducado" y enlace a `/auth/recuperar`.
+- [X] `/auth/confirm` sin `code` o con `code` inválido redirige a `/auth?error=enlace` y se muestra el aviso; un `next` absoluto (`https://…` o `//…`) se ignora.
+- [X] Al guardar puntuación con sesión, el modal propone el username; sin sesión propone "INVITADO".
+- [X] No queda ninguna referencia a `av_user` ni a `login(` del mock en el código (grep).
+- [X] Home, Biblioteca, Salón, detalle, reproductor y `/acerca` funcionan como invitado sin errores de consola, en escritorio y a 375px.
+- [X] La clave `service_role` no aparece en el repo (grep).
 
 ---
 
