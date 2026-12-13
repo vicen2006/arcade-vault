@@ -134,23 +134,23 @@ Cada paso deja la app arrancable con `npm run dev`.
 
 ## Acceptance criteria
 
-- [ ] `npx tsc --noEmit`, `npm run lint` y `npm run build` terminan sin errores.
-- [ ] Existe `supabase/migrations/20261211020000_revoke_rls_auto_enable.sql` y está aplicada (`list_migrations`).
-- [ ] `has_function_privilege` devuelve `false` para `anon` y `authenticated` sobre `public.rls_auto_enable()`.
-- [ ] `POST /rest/v1/rpc/rls_auto_enable` con la clave publicable responde error de permisos.
-- [ ] `get_advisors` (security) no muestra 0028 ni 0029; el único aviso restante es `auth_leaked_password_protection`.
-- [ ] Las respuestas de `/`, `/biblioteca` y `/juegos/<id>/jugar` incluyen `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` y `Referrer-Policy: strict-origin-when-cross-origin`.
-- [ ] Registro y nueva contraseña rechazan `abcd1234`, `ABCD1234!`, `Abcd1234`, `Abcdefg!` y `Ab1!` con "La contraseña debe tener al menos 8 caracteres, con minúscula, mayúscula, número y símbolo", sin llamar a Supabase.
-- [ ] Registro con `Abcd123!` sigue mostrando "Revisa tu correo".
-- [ ] `auth.signUp` directo contra Supabase con `Abcd1234` devuelve `weak_password`.
-- [ ] Login con email/contraseña, Google y GitHub sigue funcionando.
-- [ ] Sin sesión, `/auth/nueva-contrasena` redirige (desde el proxy, sin render previo) a `/auth?error=enlace`.
-- [ ] Con sesión, `/auth` y `/auth/recuperar` redirigen a `/`.
-- [ ] El enlace de recuperación de contraseña sigue llevando a `/auth/nueva-contrasena` con sesión y permite cambiarla.
-- [ ] Sin sesión, `/`, `/biblioteca`, `/juegos/<id>`, `/juegos/<id>/jugar`, `/salon`, `/acerca` y `/auth/confirm` no redirigen.
-- [ ] El dashboard muestra mínimo 8, "Lowercase, uppercase letters, digits and symbols" y rate limits de 30 por 5 min en sign-ups/sign-ins y token verifications.
-- [ ] `references/security/security-checklist.md` tiene marcados los ítems hechos y `CLAUDE.md` documenta su excepción de escritura.
-- [ ] Home, Biblioteca, Salón, detalle, reproductor y `/acerca` funcionan sin errores de consola en escritorio y a 375px.
+- [X] `npx tsc --noEmit`, `npm run lint` y `npm run build` terminan sin errores.
+- [X] Existe `supabase/migrations/20261211020000_revoke_rls_auto_enable.sql` y está aplicada (`list_migrations`).
+- [X] `has_function_privilege` devuelve `false` para `anon` y `authenticated` sobre `public.rls_auto_enable()`.
+- [X] `POST /rest/v1/rpc/rls_auto_enable` con la clave publicable responde error de permisos.
+- [X] `get_advisors` (security) no muestra 0028 ni 0029; el único aviso restante es `auth_leaked_password_protection`.
+- [X] Las respuestas de `/`, `/biblioteca` y `/juegos/<id>/jugar` incluyen `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` y `Referrer-Policy: strict-origin-when-cross-origin`.
+- [X] Registro y nueva contraseña rechazan `abcd1234`, `ABCD1234!`, `Abcd1234`, `Abcdefg!` y `Ab1!` con "La contraseña debe tener al menos 8 caracteres, con minúscula, mayúscula, número y símbolo", sin llamar a Supabase.
+- [X] Registro con `Abcd123!` sigue mostrando "Revisa tu correo".
+- [X] `auth.signUp` directo contra Supabase con `Abcd1234` devuelve `weak_password`.
+- [X] Login con email/contraseña, Google y GitHub sigue funcionando.
+- [X] Sin sesión, `/auth/nueva-contrasena` redirige (desde el proxy, sin render previo) a `/auth?error=enlace`.
+- [X] Con sesión, `/auth` y `/auth/recuperar` redirigen a `/`.
+- [X] El enlace de recuperación de contraseña sigue llevando a `/auth/nueva-contrasena` con sesión y permite cambiarla.
+- [X] Sin sesión, `/`, `/biblioteca`, `/juegos/<id>`, `/juegos/<id>/jugar`, `/salon`, `/acerca` y `/auth/confirm` no redirigen.
+- [X] El dashboard muestra mínimo 8, "Lowercase, uppercase letters, digits and symbols" y rate limits de 30 por 5 min en sign-ups/sign-ins y token verifications.
+- [X] `references/security/security-checklist.md` tiene marcados los ítems hechos y `CLAUDE.md` documenta su excepción de escritura.
+- [X] Home, Biblioteca, Salón, detalle, reproductor y `/acerca` funcionan sin errores de consola en escritorio y a 375px.
 
 ---
 
