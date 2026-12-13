@@ -45,6 +45,7 @@ Subagents (definitions in `.claude/agents/<name>.md`; read the file for details)
 - `@game-jam <tema>` — designs 3 games for a theme and writes their specs in `specs/game-jam/<tema>/`.
 - `@skin-designer <id>` — adds `clasico`/`retro`/`neon` skins to one game and updates `references/game-with-themes.md`.
 - `@mobile-porter <id>` — ports one game to mobile browsers following `specs/10-controles-tactiles.md`.
+- `@security-auditor [bd|app|todo|diff]` — read-only security audit of the Supabase DB (RLS, policies, `security definer` functions, grants, advisors, migration drift) and the Next.js app (auth, proxy, headers, secrets, deps). Reports findings with severity and proposed fix; writes only its memory (`.claude/agent-memory/security-auditor/`) and `references/security/security-checklist.md`.
 
 `.claude/hooks/format-lint.mjs` runs ESLint `--fix` + Prettier on an edited file and strips blank lines from code files (skips `node_modules`, `.next`, `references`). It is not currently registered in `.claude/settings.json`.
 
@@ -68,7 +69,7 @@ Each playable game is a framework-free TS engine plus a React canvas wrapper:
 
 The list of implemented games (id, title, category, color, short description) lives in `references/implemented-games/juegos-implementados.md`. Read it when the task involves the implemented games, and add a row there when a new game is implemented. Catalog ids not in that file still use the mock player. Renaming a catalog id needs a migration (see `supabase/migrations/20261201000000_rename_caida_to_tetris.sql`).
 
-`references/` holds the original vanilla-JS games (`started-games/`), source assets and UI templates. Read-only: never modify it, except `implemented-games/juegos-implementados.md` and `game-with-themes.md`.
+`references/` holds the original vanilla-JS games (`started-games/`), source assets and UI templates. Read-only: never modify it, except `implemented-games/juegos-implementados.md`, `game-with-themes.md` and `security/security-checklist.md` (mark security items as they get done).
 
 ## Setup notes
 
